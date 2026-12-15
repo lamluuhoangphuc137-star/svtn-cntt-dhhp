@@ -1,0 +1,1023 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // 1. GLOBAL SAFETY NET (DEFAULT DENY)
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // 2. HARDENED GLOBAL PRIMITIVES
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn();
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() && request.auth.token.email == 'kien1722004@gmail.com';
+    }
+
+    function isBootstrappedManager() {
+      return isSignedIn() && request.auth.token.email in [
+        'phuong.pcn@svtn.hpuni.edu.vn',
+        'nam.media@svtn.hpuni.edu.vn',
+        'minh.haucan@svtn.hpuni.edu.vn',
+        'linh.vannghe@svtn.hpuni.edu.vn'
+      ];
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isManager() {
+      return isAdmin() || isBootstrappedManager() || (
+        isSignedIn() && exists(/databases/$(database)/documents/managers/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidBoundedStringList(val, maxItems, maxItemLen) {
+      return val is list &&
+        val.size() <= maxItems &&
+        (val.size() == 0 || (val[0] is string && val[0].size() <= maxItemLen));
+    }
+
+    // =========================================================================
+    // 3. ENTITY VALIDATION BLUEPRINTS (ANTI-UPDATE-GAP)
+    // =========================================================================
+
+    function isValidAdminRole(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'grantedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'name', 'grantedByUid', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidString(data.email, 3, 200) &&
+        isValidString(data.name, 1, 120) &&
+        isValidId(data.grantedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidManagerRole(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'department', 'grantedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'name', 'department', 'grantedByUid', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidString(data.email, 3, 200) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.department, 1, 120) &&
+        isValidId(data.grantedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'username', 'name', 'roleTitle', 'role',
+          'department', 'studentId', 'faculty', 'major', 'classGroup',
+          'avatar', 'trainingPoints', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerUid', 'username', 'name', 'roleTitle', 'role',
+          'department', 'studentId', 'faculty', 'major', 'classGroup',
+          'avatar', 'trainingPoints', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerUid) &&
+        isValidString(data.username, 2, 80) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.roleTitle, 1, 120) &&
+        data.role in ['admin', 'manager', 'student'] &&
+        isValidString(data.department, 1, 120) &&
+        isValidString(data.studentId, 0, 40) &&
+        isValidString(data.faculty, 0, 120) &&
+        isValidString(data.major, 0, 120) &&
+        isValidString(data.classGroup, 0, 80) &&
+        isValidString(data.avatar, 0, 500000) &&
+        data.trainingPoints is number &&
+        data.trainingPoints >= 0 &&
+        data.trainingPoints <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['ownerUid', 'email', 'phone', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'email', 'phone', 'updatedAt']) &&
+        isValidId(data.ownerUid) &&
+        isValidString(data.email, 0, 200) &&
+        isValidString(data.phone, 0, 30) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClub(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'shortName', 'category', 'color', 'bgLight', 'icon',
+          'coverImage', 'avatar', 'leader', 'leaderAvatar', 'leaderRole',
+          'leaderHotline', 'leaderZalo', 'leaderFacebook', 'deputyLeader',
+          'deputyRole', 'deputyHotline', 'deputyZalo', 'deputyFacebook',
+          'slogan', 'description', 'memberCount', 'tasks', 'isPublic',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'shortName', 'category', 'color', 'bgLight', 'icon',
+          'coverImage', 'avatar', 'leader', 'leaderAvatar', 'leaderRole',
+          'leaderHotline', 'leaderZalo', 'leaderFacebook', 'deputyLeader',
+          'deputyRole', 'deputyHotline', 'deputyZalo', 'deputyFacebook',
+          'slogan', 'description', 'memberCount', 'tasks', 'isPublic',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidString(data.name, 1, 150) &&
+        isValidString(data.shortName, 0, 120) &&
+        isValidString(data.category, 1, 150) &&
+        isValidString(data.color, 0, 30) &&
+        isValidString(data.bgLight, 0, 30) &&
+        isValidString(data.icon, 0, 20) &&
+        isValidString(data.coverImage, 0, 500000) &&
+        isValidString(data.avatar, 0, 500000) &&
+        isValidString(data.leader, 1, 120) &&
+        isValidString(data.leaderAvatar, 0, 500000) &&
+        isValidString(data.leaderRole, 0, 120) &&
+        isValidString(data.leaderHotline, 0, 30) &&
+        isValidString(data.leaderZalo, 0, 300) &&
+        isValidString(data.leaderFacebook, 0, 300) &&
+        isValidString(data.deputyLeader, 0, 120) &&
+        isValidString(data.deputyRole, 0, 120) &&
+        isValidString(data.deputyHotline, 0, 30) &&
+        isValidString(data.deputyZalo, 0, 300) &&
+        isValidString(data.deputyFacebook, 0, 300) &&
+        isValidString(data.slogan, 0, 300) &&
+        isValidString(data.description, 0, 2500) &&
+        data.memberCount is number &&
+        data.memberCount >= 0 &&
+        data.memberCount <= 5000 &&
+        isValidBoundedStringList(data.tasks, 20, 300) &&
+        data.isPublic is bool &&
+        isValidId(data.createdByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemberPublic(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'name', 'studentId', 'faculty', 'major',
+          'classGroup', 'department', 'role', 'avatar', 'campaignsCount',
+          'trainingPoints', 'joinDate', 'status', 'notes', 'isPublic',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerUid', 'name', 'studentId', 'faculty', 'major',
+          'classGroup', 'department', 'role', 'avatar', 'campaignsCount',
+          'trainingPoints', 'joinDate', 'status', 'notes', 'isPublic',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerUid) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.studentId, 1, 40) &&
+        isValidString(data.faculty, 0, 120) &&
+        isValidString(data.major, 1, 120) &&
+        isValidString(data.classGroup, 1, 80) &&
+        isValidString(data.department, 1, 120) &&
+        isValidString(data.role, 0, 120) &&
+        isValidString(data.avatar, 0, 500000) &&
+        data.campaignsCount is number &&
+        data.campaignsCount >= 0 &&
+        data.campaignsCount <= 500 &&
+        data.trainingPoints is number &&
+        data.trainingPoints >= 0 &&
+        data.trainingPoints <= 100 &&
+        isValidString(data.joinDate, 0, 30) &&
+        data.status in ['active', 'inactive', 'alumnus'] &&
+        isValidString(data.notes, 0, 1000) &&
+        data.isPublic is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemberPrivateContact(data) {
+      return data.keys().hasAll(['memberId', 'ownerUid', 'phone', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['memberId', 'ownerUid', 'phone', 'email', 'updatedAt']) &&
+        isValidId(data.memberId) &&
+        isValidId(data.ownerUid) &&
+        isValidString(data.phone, 0, 30) &&
+        isValidString(data.email, 0, 200) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCampaign(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'category', 'startDate', 'endDate', 'location',
+          'targetVolunteers', 'registeredCount', 'trainingPointsReward',
+          'leader', 'leaderHotline', 'status', 'image', 'description',
+          'isPublic', 'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'category', 'startDate', 'endDate', 'location',
+          'targetVolunteers', 'registeredCount', 'trainingPointsReward',
+          'leader', 'leaderHotline', 'status', 'image', 'description',
+          'isPublic', 'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidString(data.title, 1, 250) &&
+        isValidString(data.category, 1, 120) &&
+        isValidString(data.startDate, 1, 30) &&
+        isValidString(data.endDate, 1, 30) &&
+        isValidString(data.location, 1, 250) &&
+        data.targetVolunteers is number &&
+        data.targetVolunteers >= 1 &&
+        data.targetVolunteers <= 5000 &&
+        data.registeredCount is number &&
+        data.registeredCount >= 0 &&
+        data.registeredCount <= 5000 &&
+        data.trainingPointsReward is number &&
+        data.trainingPointsReward >= 1 &&
+        data.trainingPointsReward <= 20 &&
+        isValidString(data.leader, 1, 120) &&
+        isValidString(data.leaderHotline, 0, 30) &&
+        data.status in ['recruiting', 'ongoing', 'completed'] &&
+        isValidString(data.image, 0, 500000) &&
+        isValidString(data.description, 0, 2500) &&
+        data.isPublic is bool &&
+        isValidId(data.createdByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCampaignParticipant(data) {
+      return data.keys().hasAll([
+          'id', 'campaignId', 'memberId', 'ownerUid', 'name', 'studentId',
+          'classGroup', 'department', 'assignedTask', 'attendanceStatus',
+          'checkinTime', 'pointsAwarded', 'note', 'isPublic',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'campaignId', 'memberId', 'ownerUid', 'name', 'studentId',
+          'classGroup', 'department', 'assignedTask', 'attendanceStatus',
+          'checkinTime', 'pointsAwarded', 'note', 'isPublic',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.campaignId) &&
+        isValidString(data.memberId, 0, 128) &&
+        isValidId(data.ownerUid) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.studentId, 1, 40) &&
+        isValidString(data.classGroup, 0, 80) &&
+        isValidString(data.department, 0, 120) &&
+        isValidString(data.assignedTask, 0, 250) &&
+        data.attendanceStatus in ['registered', 'present', 'late', 'excused', 'absent'] &&
+        isValidString(data.checkinTime, 0, 60) &&
+        data.pointsAwarded is bool &&
+        isValidString(data.note, 0, 500) &&
+        data.isPublic is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNewsArticle(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'summary', 'content', 'image', 'date', 'author',
+          'category', 'facebookUrl', 'views', 'pinned', 'isPublic',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'summary', 'content', 'image', 'date', 'author',
+          'category', 'facebookUrl', 'views', 'pinned', 'isPublic',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidString(data.title, 1, 250) &&
+        isValidString(data.summary, 1, 1000) &&
+        isValidString(data.content, 0, 5000) &&
+        isValidString(data.image, 0, 500000) &&
+        isValidString(data.date, 1, 30) &&
+        isValidString(data.author, 1, 120) &&
+        isValidString(data.category, 1, 100) &&
+        isValidString(data.facebookUrl, 0, 500) &&
+        data.views is number &&
+        data.views >= 0 &&
+        data.views <= 10000000 &&
+        data.pinned is bool &&
+        data.isPublic is bool &&
+        isValidId(data.createdByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOfficialContact(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'role', 'department', 'major', 'hotline',
+          'officeEmail', 'zaloUrl', 'facebookUrl', 'scope', 'office',
+          'isPublic', 'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'role', 'department', 'major', 'hotline',
+          'officeEmail', 'zaloUrl', 'facebookUrl', 'scope', 'office',
+          'isPublic', 'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.role, 1, 150) &&
+        isValidString(data.department, 1, 120) &&
+        isValidString(data.major, 0, 120) &&
+        isValidString(data.hotline, 0, 30) &&
+        isValidString(data.officeEmail, 0, 200) &&
+        isValidString(data.zaloUrl, 0, 300) &&
+        isValidString(data.facebookUrl, 0, 300) &&
+        isValidString(data.scope, 0, 400) &&
+        isValidString(data.office, 0, 250) &&
+        data.isPublic is bool &&
+        isValidId(data.createdByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRecruitmentApplication(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'reviewerUids', 'name', 'studentId', 'faculty',
+          'major', 'classGroup', 'desiredDepartment', 'skills', 'experience',
+          'reason', 'applyDate', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerUid', 'reviewerUids', 'name', 'studentId', 'faculty',
+          'major', 'classGroup', 'desiredDepartment', 'skills', 'experience',
+          'reason', 'applyDate', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerUid) &&
+        isValidBoundedStringList(data.reviewerUids, 20, 128) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.studentId, 1, 40) &&
+        isValidString(data.faculty, 0, 120) &&
+        isValidString(data.major, 1, 120) &&
+        isValidString(data.classGroup, 1, 80) &&
+        isValidString(data.desiredDepartment, 1, 120) &&
+        isValidString(data.skills, 0, 1000) &&
+        isValidString(data.experience, 0, 1000) &&
+        isValidString(data.reason, 0, 1500) &&
+        isValidString(data.applyDate, 0, 30) &&
+        data.status in ['pending', 'interview', 'approved', 'rejected'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidApplicationPrivateContact(data) {
+      return data.keys().hasAll(['applicationId', 'ownerUid', 'phone', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['applicationId', 'ownerUid', 'phone', 'email', 'updatedAt']) &&
+        isValidId(data.applicationId) &&
+        isValidId(data.ownerUid) &&
+        isValidString(data.phone, 0, 30) &&
+        isValidString(data.email, 0, 200) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'message', 'type', 'senderName', 'senderUid',
+          'recipientUid', 'isBroadcast', 'read', 'dateLabel',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'message', 'type', 'senderName', 'senderUid',
+          'recipientUid', 'isBroadcast', 'read', 'dateLabel',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidString(data.title, 1, 200) &&
+        isValidString(data.message, 1, 2000) &&
+        data.type in ['system', 'event', 'contact', 'application', 'points', 'info'] &&
+        isValidString(data.senderName, 1, 120) &&
+        isValidId(data.senderUid) &&
+        isValidString(data.recipientUid, 0, 128) &&
+        data.isBroadcast is bool &&
+        data.read is bool &&
+        isValidString(data.dateLabel, 0, 60) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAppSetting(data) {
+      return data.keys().hasAll([
+          'id', 'enabled', 'frameImage', 'nameTop', 'nameFontSize', 'nameColor',
+          'nameFontFamily', 'nameFontWeight', 'nameTransform', 'nameLetterSpacing',
+          'showStudentIdClass', 'metaTop', 'metaFontSize', 'metaColor',
+          'showAchievement', 'achievementTop', 'achievementFontSize', 'achievementColor',
+          'achievementText', 'showDate', 'dateTop', 'dateRight', 'dateFontSize',
+          'dateColor', 'showSignatureAndStamp', 'sigTop', 'showQrCode', 'qrTop',
+          'qrLeft', 'isPublic', 'updatedByUid', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'enabled', 'frameImage', 'nameTop', 'nameFontSize', 'nameColor',
+          'nameFontFamily', 'nameFontWeight', 'nameTransform', 'nameLetterSpacing',
+          'showStudentIdClass', 'metaTop', 'metaFontSize', 'metaColor',
+          'showAchievement', 'achievementTop', 'achievementFontSize', 'achievementColor',
+          'achievementText', 'showDate', 'dateTop', 'dateRight', 'dateFontSize',
+          'dateColor', 'showSignatureAndStamp', 'sigTop', 'showQrCode', 'qrTop',
+          'qrLeft', 'isPublic', 'updatedByUid', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.enabled is bool &&
+        isValidString(data.frameImage, 0, 500000) &&
+        data.nameTop is number &&
+        data.nameFontSize is number &&
+        isValidString(data.nameColor, 0, 30) &&
+        isValidString(data.nameFontFamily, 0, 120) &&
+        isValidString(data.nameFontWeight, 0, 20) &&
+        isValidString(data.nameTransform, 0, 20) &&
+        data.nameLetterSpacing is number &&
+        data.showStudentIdClass is bool &&
+        data.metaTop is number &&
+        data.metaFontSize is number &&
+        isValidString(data.metaColor, 0, 30) &&
+        data.showAchievement is bool &&
+        data.achievementTop is number &&
+        data.achievementFontSize is number &&
+        isValidString(data.achievementColor, 0, 30) &&
+        isValidString(data.achievementText, 0, 500) &&
+        data.showDate is bool &&
+        data.dateTop is number &&
+        data.dateRight is number &&
+        data.dateFontSize is number &&
+        isValidString(data.dateColor, 0, 30) &&
+        data.showSignatureAndStamp is bool &&
+        data.sigTop is number &&
+        data.showQrCode is bool &&
+        data.qrTop is number &&
+        data.qrLeft is number &&
+        data.isPublic is bool &&
+        isValidId(data.updatedByUid) &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // 4. ROLE REGISTRIES (ADMINS & MANAGERS)
+    // =========================================================================
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isValidAdminRole(incoming()) &&
+        incoming().uid == uid &&
+        incoming().grantedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isBootstrappedAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(uid) && isBootstrappedAdmin();
+    }
+
+    match /managers/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isValidManagerRole(incoming()) &&
+        incoming().uid == uid &&
+        incoming().grantedByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(uid) && isAdmin();
+    }
+
+    // =========================================================================
+    // 5. USERS & ISOLATED PRIVATE PII
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (
+        existing().ownerUid == request.auth.uid || isManager()
+      );
+      allow list: if isVerifiedUser() && (
+        isBootstrappedAdmin() || existing().ownerUid == request.auth.uid
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().id == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isBootstrappedManager() &&
+            userId == request.auth.uid &&
+            incoming().ownerUid == request.auth.uid &&
+            incoming().role == 'manager'
+          ) || (
+            userId == request.auth.uid &&
+            incoming().ownerUid == request.auth.uid &&
+            incoming().role == 'student' &&
+            incoming().trainingPoints == 90
+          )
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            // Action: Manager awards DRL trainingPoints during attendance finalization
+            isManager() &&
+            incoming().ownerUid == existing().ownerUid &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'trainingPoints', 'updatedAt'
+            ])
+          ) || (
+            // Action: Owner updates non-RBAC profile fields
+            existing().ownerUid == request.auth.uid &&
+            incoming().ownerUid == existing().ownerUid &&
+            incoming().role == existing().role &&
+            incoming().trainingPoints == existing().trainingPoints &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'classGroup', 'major', 'department', 'studentId', 'avatar', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(userId) && isAdmin();
+
+      match /private/{docId} {
+        allow get: if isVerifiedUser() &&
+          isValidId(userId) &&
+          docId == 'info' && (
+            existing().ownerUid == request.auth.uid || isAdmin()
+          );
+        allow list: if false;
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          docId == 'info' &&
+          isValidUserPrivateInfo(incoming()) &&
+          incoming().updatedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/users/$(userId)) && (
+            isAdmin() || (
+              userId == request.auth.uid &&
+              incoming().ownerUid == request.auth.uid
+            )
+          );
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) &&
+          docId == 'info' &&
+          isValidUserPrivateInfo(incoming()) &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().updatedAt == request.time && (
+            isAdmin() || (
+              // Action: Owner updates own private contact info
+              existing().ownerUid == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(userId) && docId == 'info' && isAdmin();
+      }
+    }
+
+    // =========================================================================
+    // 6. CLUBS / DEPARTMENTS
+    // =========================================================================
+    match /clubs/{clubId} {
+      allow get: if isVerifiedUser() && isValidId(clubId) && existing().isPublic == true;
+      allow list: if isVerifiedUser() && existing().isPublic == true;
+      allow create: if isVerifiedUser() &&
+        isValidId(clubId) &&
+        isValidClub(incoming()) &&
+        incoming().id == clubId &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isManager();
+      allow update: if isVerifiedUser() &&
+        isValidId(clubId) &&
+        isValidClub(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            // Action: Manager updates club details or media
+            isManager() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'shortName', 'category', 'color', 'bgLight', 'icon',
+              'coverImage', 'avatar', 'leader', 'leaderAvatar', 'leaderRole',
+              'leaderHotline', 'leaderZalo', 'leaderFacebook', 'deputyLeader',
+              'deputyRole', 'deputyHotline', 'deputyZalo', 'deputyFacebook',
+              'slogan', 'description', 'memberCount', 'tasks', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(clubId) && isAdmin();
+    }
+
+    // =========================================================================
+    // 7. MEMBERS (SPLIT COLLECTION FOR PII ISOLATION)
+    // =========================================================================
+    match /members/{memberId} {
+      allow get: if isVerifiedUser() && isValidId(memberId) && existing().isPublic == true;
+      allow list: if isVerifiedUser() && existing().isPublic == true;
+      allow create: if isVerifiedUser() &&
+        isValidId(memberId) &&
+        isValidMemberPublic(incoming()) &&
+        incoming().id == memberId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isManager() || (
+            // Action: Newly registered student creates own volunteer card (locked to 90 DRL, 0 campaigns)
+            incoming().ownerUid == request.auth.uid &&
+            incoming().trainingPoints == 90 &&
+            incoming().campaignsCount == 0 &&
+            incoming().status == 'active'
+          )
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(memberId) &&
+        isValidMemberPublic(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            // Action: Manager updates member info or DRL points
+            isManager() &&
+            incoming().ownerUid == existing().ownerUid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'studentId', 'faculty', 'major', 'classGroup', 'department',
+              'role', 'avatar', 'campaignsCount', 'trainingPoints', 'joinDate',
+              'status', 'notes', 'updatedAt'
+            ])
+          ) || (
+            // Action: Member updates own avatar or class/major
+            existing().ownerUid == request.auth.uid &&
+            incoming().ownerUid == existing().ownerUid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'avatar', 'classGroup', 'major', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(memberId) && isManager();
+
+      match /private/{docId} {
+        allow get: if isVerifiedUser() &&
+          isValidId(memberId) &&
+          docId == 'contact' && (
+            existing().ownerUid == request.auth.uid || isManager()
+          );
+        allow list: if false;
+        allow create: if isVerifiedUser() &&
+          isValidId(memberId) &&
+          docId == 'contact' &&
+          isValidMemberPrivateContact(incoming()) &&
+          incoming().memberId == memberId &&
+          incoming().updatedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/members/$(memberId)) && (
+            isManager() || incoming().ownerUid == request.auth.uid
+          );
+        allow update: if isVerifiedUser() &&
+          isValidId(memberId) &&
+          docId == 'contact' &&
+          isValidMemberPrivateContact(incoming()) &&
+          incoming().memberId == existing().memberId &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().updatedAt == request.time && (
+            isAdmin() || (
+              // Action: Manager or owner updates private contact
+              (isManager() || existing().ownerUid == request.auth.uid) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'email', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(memberId) && docId == 'contact' && isManager();
+      }
+    }
+
+    // =========================================================================
+    // 8. CAMPAIGNS & PARTICIPANTS SUBCOLLECTION (MASTER GATE)
+    // =========================================================================
+    match /campaigns/{campaignId} {
+      allow get: if isVerifiedUser() && isValidId(campaignId) && existing().isPublic == true;
+      allow list: if isVerifiedUser() && existing().isPublic == true;
+      allow create: if isVerifiedUser() &&
+        isValidId(campaignId) &&
+        isValidCampaign(incoming()) &&
+        incoming().id == campaignId &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isManager();
+      allow update: if isVerifiedUser() &&
+        isValidId(campaignId) &&
+        isValidCampaign(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            // Action: Manager updates active/recruiting campaign (terminal state lock on completed)
+            isManager() &&
+            existing().status != 'completed' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'category', 'startDate', 'endDate', 'location',
+              'targetVolunteers', 'registeredCount', 'trainingPointsReward',
+              'leader', 'leaderHotline', 'status', 'image', 'description', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(campaignId) && isManager();
+
+      match /participants/{participantId} {
+        allow get: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidId(participantId) &&
+          existing().isPublic == true;
+        allow list: if isVerifiedUser() && existing().isPublic == true;
+        allow create: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidId(participantId) &&
+          isValidCampaignParticipant(incoming()) &&
+          incoming().id == participantId &&
+          incoming().campaignId == campaignId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/campaigns/$(campaignId)) && (
+            isManager() || (
+              // Master Gate: Student self-registers only when parent campaign is not completed
+              incoming().ownerUid == request.auth.uid &&
+              incoming().attendanceStatus == 'registered' &&
+              incoming().pointsAwarded == false &&
+              get(/databases/$(database)/documents/campaigns/$(campaignId)).data.status != 'completed'
+            )
+          );
+        allow update: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidId(participantId) &&
+          isValidCampaignParticipant(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().campaignId == existing().campaignId &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/campaigns/$(campaignId)) && (
+            isAdmin() || (
+              // Action: Manager marks attendance / awards points (locked once pointsAwarded == true)
+              isManager() &&
+              existing().pointsAwarded == false &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'assignedTask', 'attendanceStatus', 'checkinTime', 'pointsAwarded', 'note', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidId(participantId) &&
+          exists(/databases/$(database)/documents/campaigns/$(campaignId)) && (
+            isManager() || (
+              existing().ownerUid == request.auth.uid &&
+              existing().pointsAwarded == false
+            )
+          );
+      }
+    }
+
+    // =========================================================================
+    // 9. NEWS ARTICLES
+    // =========================================================================
+    match /news/{newsId} {
+      allow get: if isVerifiedUser() && isValidId(newsId) && existing().isPublic == true;
+      allow list: if isVerifiedUser() && existing().isPublic == true;
+      allow create: if isVerifiedUser() &&
+        isValidId(newsId) &&
+        isValidNewsArticle(incoming()) &&
+        incoming().id == newsId &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isManager();
+      allow update: if isVerifiedUser() &&
+        isValidId(newsId) &&
+        isValidNewsArticle(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            // Action: Manager edits news article
+            isManager() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'summary', 'content', 'image', 'date', 'author',
+              'category', 'facebookUrl', 'views', 'pinned', 'updatedAt'
+            ])
+          ) || (
+            // Action: Any verified user increments view count by 1
+            incoming().views == existing().views + 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(newsId) && isManager();
+    }
+
+    // =========================================================================
+    // 10. OFFICIAL CLUB CONTACTS
+    // =========================================================================
+    match /contacts/{contactId} {
+      allow get: if isVerifiedUser() && isValidId(contactId) && existing().isPublic == true;
+      allow list: if isVerifiedUser() && existing().isPublic == true;
+      allow create: if isVerifiedUser() &&
+        isValidId(contactId) &&
+        isValidOfficialContact(incoming()) &&
+        incoming().id == contactId &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isManager();
+      allow update: if isVerifiedUser() &&
+        isValidId(contactId) &&
+        isValidOfficialContact(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            // Action: Manager updates official contact card
+            isManager() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'role', 'department', 'major', 'hotline', 'officeEmail',
+              'zaloUrl', 'facebookUrl', 'scope', 'office', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(contactId) && isAdmin();
+    }
+
+    // =========================================================================
+    // 11. RECRUITMENT APPLICATIONS & ISOLATED PRIVATE PII
+    // =========================================================================
+    match /applications/{applicationId} {
+      allow get: if isVerifiedUser() && isValidId(applicationId) && (
+        existing().ownerUid == request.auth.uid || isManager()
+      );
+      allow list: if isVerifiedUser() && (
+        isBootstrappedAdmin() ||
+        isBootstrappedManager() ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().reviewerUids
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(applicationId) &&
+        isValidRecruitmentApplication(incoming()) &&
+        incoming().id == applicationId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isManager() || incoming().status == 'pending'
+        );
+        allow update: if isVerifiedUser() &&
+        isValidId(applicationId) &&
+        isValidRecruitmentApplication(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            // Action: Manager reviews pending or interview application (terminal lock on approved/rejected)
+            isManager() &&
+            existing().status in ['pending', 'interview'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewerUids', 'updatedAt'])
+          ) || (
+            // Action: Applicant edits pending application details
+            existing().ownerUid == request.auth.uid &&
+            existing().status == 'pending' &&
+            incoming().status == 'pending' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'desiredDepartment', 'skills', 'experience', 'reason', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(applicationId) && (
+        isManager() || (existing().ownerUid == request.auth.uid && existing().status == 'pending')
+      );
+
+      match /private/{docId} {
+        allow get: if isVerifiedUser() &&
+          isValidId(applicationId) &&
+          docId == 'contact' && (
+            existing().ownerUid == request.auth.uid || isManager()
+          );
+        allow list: if false;
+        allow create: if isVerifiedUser() &&
+          isValidId(applicationId) &&
+          docId == 'contact' &&
+          isValidApplicationPrivateContact(incoming()) &&
+          incoming().applicationId == applicationId &&
+          incoming().ownerUid == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/applications/$(applicationId));
+        allow update: if isVerifiedUser() &&
+          isValidId(applicationId) &&
+          docId == 'contact' &&
+          isValidApplicationPrivateContact(incoming()) &&
+          incoming().applicationId == existing().applicationId &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().updatedAt == request.time && (
+            isAdmin() || (
+              existing().ownerUid == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['phone', 'email', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(applicationId) && docId == 'contact' && isManager();
+      }
+    }
+
+    // =========================================================================
+    // 12. NOTIFICATIONS & QUICK CONTACT MESSAGES
+    // =========================================================================
+    match /notifications/{notificationId} {
+      allow get: if isVerifiedUser() && isValidId(notificationId) && (
+        existing().isBroadcast == true ||
+        existing().recipientUid == request.auth.uid ||
+        existing().senderUid == request.auth.uid ||
+        isManager()
+      );
+      allow list: if isVerifiedUser() && (
+        isBootstrappedAdmin() ||
+        isBootstrappedManager() ||
+        existing().isBroadcast == true ||
+        existing().recipientUid == request.auth.uid ||
+        existing().senderUid == request.auth.uid
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().id == notificationId &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isManager() || (
+            // Action: Student sends quick contact inquiry (cannot send broadcast)
+            incoming().isBroadcast == false &&
+            incoming().type in ['contact', 'application']
+          )
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().senderUid == existing().senderUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            // Action: Direct recipient or manager marks notification as read
+            (isManager() || existing().recipientUid == request.auth.uid) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(notificationId) && (
+        isManager() || existing().senderUid == request.auth.uid
+      );
+    }
+
+    // =========================================================================
+    // 13. GLOBAL APP SETTINGS (CERTIFICATE FRAME CONFIG)
+    // =========================================================================
+    match /settings/{settingId} {
+      allow get: if isVerifiedUser() && isValidId(settingId) && existing().isPublic == true;
+      allow list: if isVerifiedUser() && existing().isPublic == true;
+      allow create: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        isValidAppSetting(incoming()) &&
+        incoming().id == settingId &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isManager();
+      allow update: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        isValidAppSetting(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isManager();
+      allow delete: if isVerifiedUser() && isValidId(settingId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="100%" height="100%">
+  <defs>
+    <!-- Cung đường dẫn cho chữ ĐẠI HỌC HẢI PHÒNG (uốn cong nửa trên) -->
+    <path id="textPathTop" d="M 46,150 A 104,104 0 0,1 254,150" fill="none" />
+    <!-- Cung đường dẫn cho chữ HAIPHONG UNIVERSITY (uốn cong nửa dưới) -->
+    <path id="textPathBottom" d="M 254,150 A 104,104 0 0,1 46,150" fill="none" />
+    
+    <!-- Gradient nền trung tâm xanh da trời biển Hải Phòng -->
+    <radialGradient id="centerSkyGrad" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </radialGradient>
+
+    <!-- Gradient chữ H vàng cam năng động -->
+    <linearGradient id="gradGoldH" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="25%" stop-color="#facc15" />
+      <stop offset="70%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+
+    <!-- Gradient chữ P đỏ nhiệt huyết và cánh buồm đỏ -->
+    <linearGradient id="gradRedP" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f87171" />
+      <stop offset="35%" stop-color="#ef4444" />
+      <stop offset="70%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#991b1b" />
+    </linearGradient>
+
+    <!-- Bóng mờ biểu tượng -->
+    <filter id="subtleShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- 1. VÒNG TRÒN NGOÀI CÙNG (VIỀN XANH ĐẬM) -->
+  <circle cx="150" cy="150" r="146" fill="#006bb6" />
+  <circle cx="150" cy="150" r="141" fill="#ffffff" />
+  <circle cx="150" cy="150" r="139" fill="none" stroke="#006bb6" stroke-width="2" />
+
+  <!-- 2. VÀNH KHĂN TRẮNG CHỨA TÊN TRƯỜNG -->
+  <!-- Vạch ngăn cách hai cung chữ -->
+  <circle cx="48" cy="150" r="3.5" fill="#006bb6" />
+  <circle cx="252" cy="150" r="3.5" fill="#006bb6" />
+
+  <!-- CHỮ TRÊN: ĐẠI HỌC HẢI PHÒNG (MÀU ĐỎ ĐẬM) -->
+  <text font-family="'Plus Jakarta Sans', 'Arial', sans-serif" font-weight="900" font-size="22" fill="#d32f2f" letter-spacing="2.8">
+    <textPath href="#textPathTop" startOffset="50%" text-anchor="middle">
+      ĐẠI HỌC HẢI PHÒNG
+    </textPath>
+  </text>
+
+  <!-- CHỮ DƯỚI: HAIPHONG UNIVERSITY (MÀU XANH DƯƠNG) -->
+  <text font-family="'Plus Jakarta Sans', 'Arial', sans-serif" font-weight="900" font-size="16.5" fill="#006bb6" letter-spacing="2.2">
+    <textPath href="#textPathBottom" startOffset="50%" text-anchor="middle">
+      HAIPHONG UNIVERSITY
+    </textPath>
+  </text>
+
+  <!-- 3. VIỀN VÒNG TRÒN TRUNG TÂM -->
+  <circle cx="150" cy="150" r="94" fill="none" stroke="#006bb6" stroke-width="2.5" />
+  <circle cx="150" cy="150" r="91" fill="url(#centerSkyGrad)" />
+
+  <!-- 4. BIỂU TƯỢNG TRUNG TÂM: CHỮ H VÀNG VÀ CHỮ P ĐỎ (HẢI PHÒNG) CÁCH ĐIỆU -->
+  <g filter="url(#subtleShadow)">
+    
+    <!-- THANH DỌC CHỮ H (TRÁI & THÂN VÀNG) -->
+    <!-- Cột trái của chữ H (dáng nghiêng thể hiện chuyển động vươn lên) -->
+    <path d="M 104,88 L 126,88 L 108,175 L 86,175 Z" fill="url(#gradGoldH)" stroke="#b45309" stroke-width="0.8" />
+    
+    <!-- Cột phải của chữ H và Chữ P đỏ lồng ghép -->
+    <!-- Bụng chữ P uốn lượn thành cánh buồm no gió và cờ đỏ -->
+    <path d="M 126,88 
+             C 142,88 178,82 196,102 
+             C 214,122 208,142 186,150 
+             C 165,158 135,154 116,154
+             L 122,126
+             C 136,126 156,128 170,122
+             C 182,116 182,106 172,99
+             C 160,93 138,94 126,94 Z" 
+          fill="url(#gradRedP)" stroke="#7f1d1d" stroke-width="1.2" />
+
+    <!-- Thân dọc và cánh gạch ngang liên kết chữ H và P -->
+    <path d="M 98,124 L 176,124 L 170,146 L 93,146 Z" fill="url(#gradGoldH)" opacity="0.95" stroke="#b45309" stroke-width="0.8" />
+    
+    <!-- Phần chân cờ/chữ P phía dưới -->
+    <path d="M 148,150 
+             C 162,152 185,156 195,165 
+             C 182,175 160,176 142,174 
+             L 140,162 Z" 
+          fill="url(#gradGoldH)" stroke="#b45309" stroke-width="0.8"/>
+  </g>
+
+  <!-- 5. TRANG SÁCH MỞ MÀU TRẮNG Ở ĐÁY TRUNG TÂM -->
+  <g filter="url(#subtleShadow)">
+    <!-- Trang sách bên trái uốn cong lượn sóng -->
+    <path d="M 150,205 
+             C 134,196 112,192 88,198 
+             C 96,186 122,183 148,192 
+             Z" 
+          fill="#ffffff" stroke="#0369a1" stroke-width="1" />
+    <!-- Trang sách bên phải uốn cong lượn sóng -->
+    <path d="M 150,205 
+             C 166,196 188,192 212,198 
+             C 204,186 178,183 152,192 
+             Z" 
+          fill="#f8fafc" stroke="#0369a1" stroke-width="1" />
+    <!-- Gáy sách và trang sách lớp thứ hai -->
+    <path d="M 150,210 
+             C 132,203 110,201 84,208 
+             C 94,202 120,197 148,203 
+             Z" 
+          fill="#e2e8f0" />
+    <path d="M 150,210 
+             C 168,203 190,201 216,208 
+             C 206,202 180,197 152,203 
+             Z" 
+          fill="#cbd5e1" />
+    <!-- Đường sống giữa sách -->
+    <line x1="150" y1="190" x2="150" y2="212" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round" />
+  </g>
+</svg>

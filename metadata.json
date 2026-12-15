@@ -1,0 +1,6 @@
+{
+  "name": "CLB Sinh viên Tình nguyện Khoa CNTT - ĐH Hải Phòng",
+  "description": "Hệ thống quản lý Câu lạc bộ Sinh viên Tình nguyện Khoa Công nghệ thông tin - Trường Đại học Hải Phòng (Quản lý các ban, thành viên, hoạt động phong trào, tự động tính Điểm Rèn Luyện và Cổng thông tin Sinh viên)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

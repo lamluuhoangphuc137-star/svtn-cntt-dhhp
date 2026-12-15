@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLB Sinh viên Tình nguyện Khoa CNTT - Đại học Hải Phòng (HPUNI)</title>
+  <meta name="description" content="Hệ thống Quản lý CLB Sinh viên Tình nguyện Khoa Công nghệ thông tin - Trường Đại học Hải Phòng (HPUNI). Quản lý Ban Truyền thông, Ban Văn nghệ, Ban Hậu cần, Điểm danh sinh viên hoạt động phong trào và Điểm Rèn Luyện." />
+  <link rel="icon" type="image/svg+xml" href="/images/logo-dhhp.svg" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Main Pure CSS -->
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+  <!-- HEADER TOP BAR -->
+  <header class="header-top no-print">
+    <div class="header-container">
+      <a href="#" class="brand-section" data-tab-target="clubs" title="CLB Sinh viên Tình nguyện Khoa CNTT - Đại học Hải Phòng">
+        <div class="brand-logo-badge" title="Trường Đại học Hải Phòng">
+          <img src="/images/logo-dhhp.svg" alt="Logo Trường Đại học Hải Phòng" class="brand-hpuni-logo-img" onerror="this.src='images/logo-dhhp.svg'" />
+        </div>
+        <div class="brand-info">
+          <h1>CLB SINH VIÊN TÌNH NGUYỆN KHOA CNTT</h1>
+          <p>Trường Đại học Hải Phòng — Điểm Rèn Luyện & Phong Trào</p>
+        </div>
+      </a>
+
+      <!-- KHU VỰC THÔNG TIN NGƯỜI DÙNG & TÀI KHOẢN (AUTH WIDGET) -->
+      <div class="header-user-section" id="header-user-widget">
+        <div class="user-profile-badge" id="current-user-badge">
+          <div class="user-details">
+            <div class="user-name-row">
+              <strong id="header-user-name">Quản Trị Viên Khoa CNTT</strong>
+              <span class="user-role-tag" id="header-user-role-tag">Quản trị viên</span>
+            </div>
+            <div class="user-subtext" id="header-user-subtext">Ban Quản Trị Hệ Thống</div>
+          </div>
+        </div>
+
+        <div class="user-header-actions">
+          <button class="btn-auth-switch" onclick="window.openAuthModal('login')" title="Đăng nhập tài khoản hệ thống">
+            <span id="btn-auth-text">Đổi tài khoản</span>
+          </button>
+          <button class="btn-auth-logout" id="btn-logout" onclick="window.handleLogout()" title="Đăng xuất khỏi hệ thống">
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- NÚT & MENU THÔNG BÁO HỆ THỐNG -->
+        <div class="notifications-wrapper" id="notifications-wrapper">
+          <button class="btn-notifications" id="btn-notifications-toggle" onclick="window.toggleNotificationsDropdown(event)" title="Xem thông báo hệ thống">
+            <span class="notif-label">Thông Báo</span>
+            <span class="notif-badge" id="notif-badge-count">3</span>
+          </button>
+          
+          <!-- DROPDOWN DANH SÁCH THÔNG BÁO -->
+          <div class="notifications-dropdown" id="notifications-dropdown">
+            <div class="notif-dropdown-header">
+              <div class="notif-dropdown-title">
+                Thông Báo Hệ Thống
+                <span class="notif-count-pill" id="notif-dropdown-count">3 chưa đọc</span>
+              </div>
+              <button type="button" class="btn-mark-read" onclick="window.markAllNotificationsRead()" title="Đánh dấu tất cả là đã đọc">
+                Đã đọc tất cả
+              </button>
+            </div>
+            
+            <div class="notif-filter-tabs">
+              <button type="button" class="notif-filter-btn active" id="notif-filter-all" onclick="window.filterNotifications('all')">Tất cả</button>
+              <button type="button" class="notif-filter-btn" id="notif-filter-unread" onclick="window.filterNotifications('unread')">Chưa đọc</button>
+            </div>
+
+            <div class="notif-dropdown-body" id="notif-dropdown-body">
+              <!-- Danh sách thông báo được render động qua JavaScript -->
+            </div>
+
+            <div class="notif-dropdown-footer">
+              <span style="font-size:0.72rem; color:var(--text-muted);">Đoàn TNCS - Khoa CNTT HPUNI</span>
+              <button type="button" class="btn-clear-notifs" onclick="window.clearAllNotifications()">Xóa tất cả</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- NÚT ỨNG TUYỂN CÁC CLB KHOA CNTT -->
+        <button class="quick-btn-apply" onclick="openModal('modal-apply')" title="Nộp đơn đăng ký ứng tuyển vào các Câu Lạc Bộ & Ban Chuyên Môn">
+          Ứng Tuyển Các CLB
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- THANH ĐIỀU HƯỚNG CHÍNH (NAVIGATION) -->
+  <nav class="nav-bar no-print">
+    <div class="nav-container">
+      <ul class="nav-links">
+        <li class="nav-item active" id="nav-item-clubs">
+          <button data-tab-target="clubs">Các Ban CLB</button>
+        </li>
+        <li class="nav-item" id="nav-item-campaigns">
+          <button data-tab-target="campaigns">Sự Kiện & Điểm Danh</button>
+        </li>
+        <li class="nav-item" id="nav-item-news">
+          <button data-tab-target="news">Tin Tức</button>
+        </li>
+        <li class="nav-item" id="nav-item-contact">
+          <button data-tab-target="contact">Liên Hệ</button>
+        </li>
+        <li class="nav-item role-manager-allowed" id="nav-item-members">
+          <button data-tab-target="members">Thành Viên CLB</button>
+        </li>
+        <li class="nav-item" id="nav-item-student-portal">
+          <button data-tab-target="student-portal">Cổng SV & Điểm Rèn Luyện</button>
+        </li>
+        <li class="nav-item role-manager-allowed" id="nav-item-recruitment">
+          <button data-tab-target="recruitment">Đơn Ứng Tuyển</button>
+        </li>
+        <li class="nav-item" id="nav-item-halloffame">
+          <button data-tab-target="halloffame">Khen Thưởng</button>
+        </li>
+        <li class="nav-item role-admin-only" id="nav-item-users-manager">
+          <button data-tab-target="users-manager">Quản Lý & Phân Quyền</button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- NỘI DUNG CHÍNH (MAIN WRAPPER) -->
+  <main class="main-wrapper">
+
+    <!-- ========================================================================= -->
+    <!-- TAB 1: QUẢN LÝ CÁC BAN & CÂU LẠC BỘ (CLUBS / DEPARTMENTS) -->
+    <!-- ========================================================================= -->
+    <section class="tab-pane active" id="tab-clubs">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Quản Lý Các Ban & Câu Lạc Bộ Chuyên Môn</h2>
+          <span>Bao gồm: Ban Truyền thông, Ban Văn nghệ, Ban Hậu cần, Ban Tình nguyện, Ban Chủ nhiệm</span>
+        </div>
+        <button class="btn btn-primary role-admin-only" onclick="window.openAddClubModal()">
+          Thêm Ban / CLB Mới
+        </button>
+      </div>
+
+      <!-- Lưới các Ban / CLB -->
+      <div class="clubs-grid" id="clubs-cards-container">
+        <!-- Card 1: Ban Truyền thông -->
+        <div class="club-card" id="card-dept-media">
+          <div class="club-card-header">
+            <div class="club-title-area">
+              <h3>Ban Truyền Thông (Media)</h3>
+              <div class="club-category-badge">Khoa Công Nghệ Thông Tin</div>
+            </div>
+          </div>
+          <div class="club-card-body">
+            <div class="club-slogan-box">"Ghi lại từng khoảnh khắc thanh xuân rực rỡ tại HPUNI"</div>
+            <div class="club-leader-info">
+              <div class="club-leader-row">
+                <span>Trưởng ban: <strong>Lê Hoàng Nam</strong></span>
+                <span class="badge badge-primary">0912.888.111</span>
+              </div>
+              <div class="club-leader-row">
+                <span>Phó ban: <strong>Ngô Thùy Trang</strong></span>
+                <span class="badge badge-secondary">0988.222.333</span>
+              </div>
+            </div>
+            <ul class="club-tasks-list">
+              <li>Chụp ảnh, quay video tư liệu các sự kiện và chiến dịch.</li>
+              <li>Thiết kế poster, banner, biên tập bài viết Fanpage CLB.</li>
+              <li>Phụ trách kỹ thuật livestream các hội nghị, talkshow của Khoa.</li>
+            </ul>
+          </div>
+          <div class="club-card-footer">
+            <span class="badge badge-primary" id="badge-count-media">18 Thành viên</span>
+            <div style="display:flex; gap:0.4rem;">
+              <button class="btn btn-sm btn-secondary" onclick="window.selectDepartmentForView('Ban Truyền thông')">Xem Ban</button>
+              <button class="btn btn-sm btn-primary" onclick="window.openAddMemberModalForDept('Ban Truyền thông')">Thêm SV</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Ban Văn nghệ -->
+        <div class="club-card" id="card-dept-arts">
+          <div class="club-card-header">
+            <div class="club-title-area">
+              <h3>Ban Văn Nghệ & Sự Kiện</h3>
+              <div class="club-category-badge">Khoa Công Nghệ Thông Tin</div>
+            </div>
+          </div>
+          <div class="club-card-body">
+            <div class="club-slogan-box">"Nhiệt huyết - Đam mê - Bùng nổ sân khấu CNTT"</div>
+            <div class="club-leader-info">
+              <div class="club-leader-row">
+                <span>Trưởng ban: <strong>Đỗ Khánh Linh</strong></span>
+                <span class="badge badge-purple">0934.567.890</span>
+              </div>
+              <div class="club-leader-row">
+                <span>Phó ban: <strong>Trần Quốc Huy</strong></span>
+                <span class="badge badge-secondary">0977.123.456</span>
+              </div>
+            </div>
+            <ul class="club-tasks-list">
+              <li>Dàn dựng các tiết mục văn nghệ, ca hát, nhảy múa hiện đại.</li>
+              <li>Đội ngũ MC dẫn chương trình chào tân sinh viên và hội thi.</li>
+              <li>Tổ chức các minigame, hoạt náo viên khuấy động phong trào.</li>
+            </ul>
+          </div>
+          <div class="club-card-footer">
+            <span class="badge badge-purple" id="badge-count-arts">15 Thành viên</span>
+            <div style="display:flex; gap:0.4rem;">
+              <button class="btn btn-sm btn-secondary" onclick="window.selectDepartmentForView('Ban Văn nghệ')">Xem Ban</button>
+              <button class="btn btn-sm btn-primary" onclick="window.openAddMemberModalForDept('Ban Văn nghệ')">Thêm SV</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Ban Hậu cần -->
+        <div class="club-card" id="card-dept-logistics">
+          <div class="club-card-header">
+            <div class="club-title-area">
+              <h3>Ban Hậu Cần & Kỹ Thuật</h3>
+              <div class="club-category-badge">Khoa Công Nghệ Thông Tin</div>
+            </div>
+          </div>
+          <div class="club-card-body">
+            <div class="club-slogan-box">"Chu đáo từng chi tiết - Điểm tựa vững chắc cho mọi hoạt động"</div>
+            <div class="club-leader-info">
+              <div class="club-leader-row">
+                <span>Trưởng ban: <strong>Vũ Đức Minh</strong></span>
+                <span class="badge badge-orange">0904.333.555</span>
+              </div>
+              <div class="club-leader-row">
+                <span>Phó ban: <strong>Nguyễn Hải Đăng</strong></span>
+                <span class="badge badge-secondary">0915.666.777</span>
+              </div>
+            </div>
+            <ul class="club-tasks-list">
+              <li>Quản lý trang thiết bị, âm thanh, ánh sáng, máy chiếu.</li>
+              <li>Chuẩn bị quà tặng, tài liệu, nước uống cho các hoạt động.</li>
+              <li>Điều phối vật tư và setup không gian sự kiện trường ĐH Hải Phòng.</li>
+            </ul>
+          </div>
+          <div class="club-card-footer">
+            <span class="badge badge-orange" id="badge-count-logistics">14 Thành viên</span>
+            <div style="display:flex; gap:0.4rem;">
+              <button class="btn btn-sm btn-secondary" onclick="window.selectDepartmentForView('Ban Hậu cần')">Xem Ban</button>
+              <button class="btn btn-sm btn-primary" onclick="window.openAddMemberModalForDept('Ban Hậu cần')">Thêm SV</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Ban Tình nguyện Xung kích -->
+        <div class="club-card" id="card-dept-volunteer">
+          <div class="club-card-header">
+            <div class="club-title-area">
+              <h3>Ban Tình Nguyện & Xung Kích</h3>
+              <div class="club-category-badge">Khoa Công Nghệ Thông Tin</div>
+            </div>
+          </div>
+          <div class="club-card-body">
+            <div class="club-slogan-box">"Đâu cần thanh niên có - Đâu khó có thanh niên CNTT"</div>
+            <div class="club-leader-info">
+              <div class="club-leader-row">
+                <span>Trưởng ban: <strong>Phạm Thị Mai</strong></span>
+                <span class="badge badge-success">0923.444.666</span>
+              </div>
+              <div class="club-leader-row">
+                <span>Phó ban: <strong>Hoàng Nhật Anh</strong></span>
+                <span class="badge badge-secondary">0966.888.999</span>
+              </div>
+            </div>
+            <ul class="club-tasks-list">
+              <li>Lực lượng nòng cốt Tiếp sức mùa thi, Mùa hè xanh, Hiến máu nhân đạo.</li>
+              <li>Hỗ trợ phân luồng giao thông, hướng dẫn tân sinh viên nhập học.</li>
+              <li>Tham gia các chiến dịch dọn vệ sinh và công ích khuôn viên HPUNI.</li>
+            </ul>
+          </div>
+          <div class="club-card-footer">
+            <span class="badge badge-success" id="badge-count-volunteer">22 Thành viên</span>
+            <div style="display:flex; gap:0.4rem;">
+              <button class="btn btn-sm btn-secondary" onclick="window.selectDepartmentForView('Ban Tình nguyện')">Xem Ban</button>
+              <button class="btn btn-sm btn-primary" onclick="window.openAddMemberModalForDept('Ban Tình nguyện')">Thêm SV</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5: Ban Chủ nhiệm -->
+        <div class="club-card" id="card-dept-exec">
+          <div class="club-card-header">
+            <div class="club-title-area">
+              <h3>Ban Chủ Nhiệm CLB</h3>
+              <div class="club-category-badge">Điều Hành Chung — Khoa CNTT</div>
+            </div>
+          </div>
+          <div class="club-card-body">
+            <div class="club-slogan-box">"Đoàn kết - Tiên phong - Sáng tạo - Cống hiến"</div>
+            <div class="club-leader-info">
+              <div class="club-leader-row">
+                <span>Chủ nhiệm: <strong>Nguyễn Văn Kiên</strong></span>
+                <span class="badge badge-amber">0912.345.678</span>
+              </div>
+              <div class="club-leader-row">
+                <span>Phó chủ nhiệm: <strong>Trần Phương Thảo</strong></span>
+                <span class="badge badge-secondary">0936.789.012</span>
+              </div>
+            </div>
+            <ul class="club-tasks-list">
+              <li>Hoạch định kế hoạch hoạt động phong trào và phân bổ kinh phí.</li>
+              <li>Chốt danh sách điểm danh và cộng Điểm Rèn Luyện (ĐRL) cho sinh viên.</li>
+              <li>Đại diện CLB làm việc với Liên chi Đoàn Khoa CNTT và Đoàn Trường HPUNI.</li>
+            </ul>
+          </div>
+          <div class="club-card-footer">
+            <span class="badge badge-amber" id="badge-count-exec">6 Thành viên</span>
+            <div style="display:flex; gap:0.4rem;">
+              <button class="btn btn-sm btn-secondary" onclick="window.selectDepartmentForView('Ban Chủ nhiệm')">Xem Ban</button>
+              <button class="btn btn-sm btn-primary" onclick="window.openAddMemberModalForDept('Ban Chủ nhiệm')">Thêm SV</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng Quản lý Thành viên theo từng Ban đang chọn -->
+      <div class="card" style="margin-top:2rem;" id="department-members-section">
+        <div class="card-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <span id="dept-member-title">Danh Sách Thành Viên Thuộc Ban</span>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <select class="filter-select" id="dept-switch-select" onchange="window.selectDepartmentForView(this.value)">
+              <!-- Render động -->
+            </select>
+            <button class="btn btn-sm btn-primary role-manager-allowed" onclick="window.openAddMemberModalForDept()">
+              Thêm SV Vào Ban Này
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Họ tên & MSSV</th>
+                <th>Lớp / Chi đoàn</th>
+                <th>Vị trí trong Ban</th>
+                <th>Liên hệ</th>
+                <th style="text-align:center;">Điểm Rèn Luyện</th>
+                <th style="text-align:center;">Số hoạt động</th>
+                <th>Trạng thái</th>
+                <th style="text-align:right;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="dept-members-table-body">
+              <tr data-dept="Ban Truyền thông">
+                <td>
+                  <div style="font-weight:700; color:var(--primary-dark);">Lê Hoàng Nam</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 202311400589</div>
+                </td>
+                <td>CNTT1.K24</td>
+                <td><span class="badge badge-primary">Trưởng Ban</span></td>
+                <td>0912.888.111<br/><span style="font-size:0.75rem; color:var(--text-muted);">nammedia@hpuni.edu.vn</span></td>
+                <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800; font-size:0.85rem;">96 ĐRL</span></td>
+                <td style="text-align:center;"><strong>14</strong> hoạt động</td>
+                <td><span class="badge badge-success">Đang hoạt động</span></td>
+                <td style="text-align:right;">
+                  <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Lê Hoàng Nam', '202311400589', 'CNTT1.K24', 'Ban Truyền thông', 96)">Thẻ</button>
+                  <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Lê Hoàng Nam', '202311400589', 'CNTT1.K24', 'Ban Truyền thông', 96, 14)">Bằng khen</button>
+                </td>
+              </tr>
+              <tr data-dept="Ban Truyền thông">
+                <td>
+                  <div style="font-weight:700; color:var(--primary-dark);">Ngô Thùy Trang</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 202511400223</div>
+                </td>
+                <td>CNTT2.K25</td>
+                <td><span class="badge badge-primary">Phó Ban</span></td>
+                <td>0988.222.333<br/><span style="font-size:0.75rem; color:var(--text-muted);">trangngo@hpuni.edu.vn</span></td>
+                <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800; font-size:0.85rem;">92 ĐRL</span></td>
+                <td style="text-align:center;"><strong>11</strong> hoạt động</td>
+                <td><span class="badge badge-success">Đang hoạt động</span></td>
+                <td style="text-align:right;">
+                  <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Ngô Thùy Trang', '202511400223', 'CNTT2.K25', 'Ban Truyền thông', 92)">Thẻ</button>
+                  <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Ngô Thùy Trang', '202511400223', 'CNTT2.K25', 'Ban Truyền thông', 92, 11)">Bằng khen</button>
+                </td>
+              </tr>
+              <tr data-dept="Ban Truyền thông">
+                <td>
+                  <div style="font-weight:700; color:var(--primary-dark);">Phạm Quốc Việt</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 202611400334</div>
+                </td>
+                <td>CNTT1.K26</td>
+                <td><span class="badge badge-secondary">Thành viên (Design)</span></td>
+                <td>0933.777.888<br/><span style="font-size:0.75rem; color:var(--text-muted);">vietpq@hpuni.edu.vn</span></td>
+                <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800; font-size:0.85rem;">88 ĐRL</span></td>
+                <td style="text-align:center;"><strong>8</strong> hoạt động</td>
+                <td><span class="badge badge-success">Đang hoạt động</span></td>
+                <td style="text-align:right;">
+                  <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Phạm Quốc Việt', '202611400334', 'CNTT1.K26', 'Ban Truyền thông', 88)">Thẻ</button>
+                  <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Phạm Quốc Việt', '202611400334', 'CNTT1.K26', 'Ban Truyền thông', 88, 8)">Bằng khen</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 2: QUẢN LÝ THÀNH VIÊN (MEMBERS) -->
+    <!-- ========================================================================= -->
+    <section class="tab-pane" id="tab-members">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Danh Sách Tình Nguyện Viên Toàn CLB</h2>
+          <span id="member-filtered-count">0 thành viên</span>
+        </div>
+        <button class="btn btn-primary role-manager-allowed" onclick="window.openAddMemberModal()">
+          Thêm Tình Nguyện Viên Mới
+        </button>
+      </div>
+
+      <!-- Thanh tìm kiếm và bộ lọc -->
+      <div class="toolbar">
+        <div class="search-input-group">
+          <input type="text" id="member-search-input" placeholder="Tìm theo Tên, MSSV, Lớp, Số điện thoại..." />
+        </div>
+        <div class="filter-group">
+          <select class="filter-select" id="member-dept-filter">
+            <option value="all">Tất cả Ban trực thuộc</option>
+            <option value="Ban Chủ nhiệm">Ban Chủ nhiệm</option>
+            <option value="Ban Hậu cần - Tình nguyện">Ban Hậu cần - Tình nguyện</option>
+            <option value="Ban Truyền thông">Ban Truyền thông</option>
+            <option value="Ban Văn nghệ">Ban Văn nghệ</option>
+          </select>
+          <select class="filter-select" id="member-major-filter">
+            <option value="all">Tất cả 3 Ngành đào tạo</option>
+            <option value="Công nghệ thông tin">Ngành Công nghệ thông tin</option>
+            <option value="Trí tuệ nhân tạo và Khoa học dữ liệu">Ngành Trí tuệ nhân tạo và Khoa học dữ liệu</option>
+            <option value="Thiết kế game và Multimedia (CLC)">Ngành Thiết kế game và Multimedia (CLC)</option>
+          </select>
+          <select class="filter-select" id="member-status-filter">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="active">Đang hoạt động</option>
+            <option value="inactive">Tạm nghỉ</option>
+            <option value="alumnus">Cựu thành viên</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bảng dữ liệu Thành viên -->
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Họ & Tên / MSSV</th>
+              <th>Lớp / Khóa</th>
+              <th>Ban / Vị trí</th>
+              <th>Liên hệ</th>
+              <th style="text-align:center;">Hoạt động tham gia</th>
+              <th style="text-align:center;">Điểm Rèn Luyện</th>
+              <th>Trạng thái</th>
+              <th style="text-align:right;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="members-table-body">
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Nguyễn Văn Kiên</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 202211400234</div>
+              </td>
+              <td>CNTT1.K24</td>
+              <td><span class="badge badge-amber">Chủ Nhiệm CLB</span></td>
+              <td>0912.345.678<br/><span style="font-size:0.75rem; color:var(--text-muted);">kiendhhp@hpuni.edu.vn</span></td>
+              <td style="text-align:center;"><strong>18</strong> hoạt động</td>
+              <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800; font-size:0.85rem;">98 ĐRL</span></td>
+              <td><span class="badge badge-success">Đang hoạt động</span></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Nguyễn Văn Kiên', '202211400234', 'CNTT1.K24', 'Ban Chủ nhiệm', 98)">Thẻ</button>
+                <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Nguyễn Văn Kiên', '202211400234', 'CNTT1.K24', 'Ban Chủ nhiệm', 98, 18)">Bằng khen</button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Lê Hoàng Nam</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 202311400589</div>
+              </td>
+              <td>CNTT1.K24</td>
+              <td><span class="badge badge-primary">Trưởng Ban Truyền thông</span></td>
+              <td>0912.888.111<br/><span style="font-size:0.75rem; color:var(--text-muted);">nammedia@hpuni.edu.vn</span></td>
+              <td style="text-align:center;"><strong>14</strong> hoạt động</td>
+              <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800; font-size:0.85rem;">96 ĐRL</span></td>
+              <td><span class="badge badge-success">Đang hoạt động</span></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Lê Hoàng Nam', '202311400589', 'CNTT1.K24', 'Ban Truyền thông', 96)">Thẻ</button>
+                <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Lê Hoàng Nam', '202311400589', 'CNTT1.K24', 'Ban Truyền thông', 96, 14)">Bằng khen</button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Đỗ Khánh Linh</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 202511400045</div>
+              </td>
+              <td>CNTT1.K25</td>
+              <td><span class="badge badge-purple">Trưởng Ban Văn nghệ</span></td>
+              <td>0934.567.890<br/><span style="font-size:0.75rem; color:var(--text-muted);">linharts@hpuni.edu.vn</span></td>
+              <td style="text-align:center;"><strong>12</strong> hoạt động</td>
+              <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800; font-size:0.85rem;">95 ĐRL</span></td>
+              <td><span class="badge badge-success">Đang hoạt động</span></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Đỗ Khánh Linh', '202511400045', 'CNTT1.K25', 'Ban Văn nghệ', 95)">Thẻ</button>
+                <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Đỗ Khánh Linh', '202511400045', 'CNTT1.K25', 'Ban Văn nghệ', 95, 12)">Bằng khen</button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Vũ Đức Minh</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 202411400344</div>
+              </td>
+              <td>CNTT2.K25</td>
+              <td><span class="badge badge-orange">Trưởng Ban Hậu cần</span></td>
+              <td>0904.333.555<br/><span style="font-size:0.75rem; color:var(--text-muted);">minhlogistics@hpuni.edu.vn</span></td>
+              <td style="text-align:center;"><strong>11</strong> hoạt động</td>
+              <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800; font-size:0.85rem;">93 ĐRL</span></td>
+              <td><span class="badge badge-success">Đang hoạt động</span></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Vũ Đức Minh', '202411400344', 'CNTT2.K25', 'Ban Hậu cần', 93)">Thẻ</button>
+                <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Vũ Đức Minh', '202411400344', 'CNTT2.K25', 'Ban Hậu cần', 93, 11)">Bằng khen</button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Trần Bảo Trân</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 202511400199</div>
+              </td>
+              <td>CNTT2.K24</td>
+              <td><span class="badge badge-secondary">Thành viên (Truyền thông)</span></td>
+              <td>0912.000.111<br/><span style="font-size:0.75rem; color:var(--text-muted);">baotran@hpuni.edu.vn</span></td>
+              <td style="text-align:center;"><strong>10</strong> hoạt động</td>
+              <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800; font-size:0.85rem;">94 ĐRL</span></td>
+              <td><span class="badge badge-success">Đang hoạt động</span></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Trần Bảo Trân', '202511400199', 'CNTT2.K24', 'Ban Truyền thông', 94)">Thẻ</button>
+                <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Trần Bảo Trân', '202511400199', 'CNTT2.K24', 'Ban Truyền thông', 94, 10)">Bằng khen</button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Hoàng Minh Đức</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 202611400101</div>
+              </td>
+              <td>CNTT1.K27</td>
+              <td><span class="badge badge-primary">Ứng Viên CLB (K27)</span></td>
+              <td>0987.654.321<br/><span style="font-size:0.75rem; color:var(--text-muted);">minhduc@gmail.com</span></td>
+              <td style="text-align:center;"><strong>3</strong> hoạt động</td>
+              <td style="text-align:center;"><span class="badge badge-primary" style="font-weight:800; font-size:0.85rem;">85 ĐRL</span></td>
+              <td><span class="badge badge-success">Đang hoạt động</span></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Hoàng Minh Đức', '202611400101', 'CNTT1.K27', 'Ban Tình nguyện', 85)">Thẻ</button>
+                <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Hoàng Minh Đức', '202611400101', 'CNTT1.K27', 'Ban Tình nguyện', 85, 3)">Bằng khen</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 3: QUẢN LÝ HOẠT ĐỘNG & ĐIỂM DANH (CAMPAIGNS) -->
+    <!-- ========================================================================= -->
+    <section class="tab-pane" id="tab-campaigns">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Hoạt Động Phong Trào, Quản Lý Sinh Viên & Điểm Danh</h2>
+          <span>Quản lý danh sách SV tham gia, thực hiện điểm danh và tự động cộng Điểm Rèn Luyện (+2 ĐRL)</span>
+        </div>
+        <button class="btn btn-primary role-manager-allowed" onclick="window.openAddCampaignModal()">
+          Tạo Hoạt Động Mới
+        </button>
+      </div>
+
+      <!-- Bộ lọc trạng thái hoạt động -->
+      <div class="toolbar">
+        <div style="font-weight:600; font-size:0.875rem;">Lọc theo trạng thái hoạt động:</div>
+        <div class="filter-group">
+          <select class="filter-select" id="campaign-status-filter">
+            <option value="all">Tất cả hoạt động</option>
+            <option value="recruiting">Đang tuyển TNV</option>
+            <option value="ongoing">Đang triển khai / Điểm danh</option>
+            <option value="completed">Đã hoàn thành & Chốt ĐRL</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Lưới card hoạt động -->
+      <div class="campaigns-grid" id="campaigns-grid-container">
+        <!-- Hoạt động 1 -->
+        <div class="campaign-card" id="camp-card-1">
+          <div class="campaign-card-header">
+            <div class="campaign-status-row">
+              <span class="badge badge-success">Đang diễn ra & Điểm danh</span>
+              <span class="badge badge-warning" style="font-size:0.85rem; font-weight:800;">+2 ĐRL</span>
+            </div>
+            <h3 class="campaign-title">Chào Đón Tân Sinh Viên K27 Khoa CNTT</h3>
+          </div>
+          <div class="campaign-card-body">
+            <div class="campaign-info-item"><strong>Địa điểm:</strong> Giảng đường B - Trường ĐH Hải Phòng</div>
+            <div class="campaign-info-item"><strong>Thời gian:</strong> 05/09/2026 — 08/09/2026</div>
+            <div class="campaign-info-item"><strong>Trưởng BTC:</strong> Nguyễn Văn Kiên (0912.345.678)</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">
+              Phân công: Ban Truyền thông ghi hình & check-in, Ban Văn nghệ biểu diễn 3 tiết mục, Ban Hậu cần chuẩn bị nước & setup bàn ghế.
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-labels">
+                <span>Số lượng TNV tham gia</span>
+                <span><strong>28</strong> / 35 Sinh viên</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 80%;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="campaign-card-footer">
+            <button class="btn btn-sm btn-secondary" onclick="window.openRegisterCampaignModal('Chào Đón Tân Sinh Viên K27 Khoa CNTT')">Thêm SV Vào HĐ</button>
+            <button class="btn btn-sm btn-primary" onclick="window.openAttendanceModal('Chào Đón Tân Sinh Viên K27 Khoa CNTT')">Điểm Danh & Duyệt ĐRL</button>
+          </div>
+        </div>
+
+        <!-- Hoạt động 2 -->
+        <div class="campaign-card" id="camp-card-2">
+          <div class="campaign-card-header">
+            <div class="campaign-status-row">
+              <span class="badge badge-primary">Đang tuyển TNV</span>
+              <span class="badge badge-warning" style="font-size:0.85rem; font-weight:800;">+2 ĐRL</span>
+            </div>
+            <h3 class="campaign-title">Chiến Dịch Mùa Hè Xanh 2026 - Khoa CNTT</h3>
+          </div>
+          <div class="campaign-card-body">
+            <div class="campaign-info-item"><strong>Địa điểm:</strong> Huyện Thủy Nguyên & An Lão, Hải Phòng</div>
+            <div class="campaign-info-item"><strong>Thời gian:</strong> 15/07/2026 — 25/07/2026</div>
+            <div class="campaign-info-item"><strong>Trưởng BTC:</strong> Lê Hoàng Nam (0912.888.111)</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">
+              Phổ cập tin học cộng đồng cho thanh thiếu nhi, sửa chữa máy tính miễn phí cho các điểm trường khó khăn.
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-labels">
+                <span>Số lượng TNV tham gia</span>
+                <span><strong>42</strong> / 50 Sinh viên</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 84%;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="campaign-card-footer">
+            <button class="btn btn-sm btn-secondary" onclick="window.openRegisterCampaignModal('Chiến Dịch Mùa Hè Xanh 2026 - Khoa CNTT')">Đăng Ký Tham Gia</button>
+            <button class="btn btn-sm btn-primary" onclick="window.openAttendanceModal('Chiến Dịch Mùa Hè Xanh 2026 - Khoa CNTT')">Xem Danh Sách & Điểm Danh</button>
+          </div>
+        </div>
+
+        <!-- Hoạt động 3 -->
+        <div class="campaign-card" id="camp-card-3">
+          <div class="campaign-card-header">
+            <div class="campaign-status-row">
+              <span class="badge badge-purple">Văn nghệ & Sự kiện</span>
+              <span class="badge badge-warning" style="font-size:0.85rem; font-weight:800;">+2 ĐRL</span>
+            </div>
+            <h3 class="campaign-title">Đêm Nhạc Gây Quỹ "Vòng Tay Yêu Thương"</h3>
+          </div>
+          <div class="campaign-card-body">
+            <div class="campaign-info-item"><strong>Địa điểm:</strong> Hội trường A Trường ĐH Hải Phòng</div>
+            <div class="campaign-info-item"><strong>Thời gian:</strong> 20/09/2026 — 20/09/2026</div>
+            <div class="campaign-info-item"><strong>Trưởng BTC:</strong> Đỗ Khánh Linh (0934.567.890)</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">
+              Chương trình âm nhạc gây quỹ hỗ trợ học bổng sinh viên nghèo vượt khó của Khoa Công nghệ thông tin.
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-labels">
+                <span>Số lượng TNV tham gia</span>
+                <span><strong>25</strong> / 25 Sinh viên</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="campaign-card-footer">
+            <button class="btn btn-sm btn-secondary" onclick="window.openRegisterCampaignModal('Đêm Nhạc Gây Quỹ Vòng Tay Yêu Thương')">Thêm SV Vào HĐ</button>
+            <button class="btn btn-sm btn-primary" onclick="window.openAttendanceModal('Đêm Nhạc Gây Quỹ Vòng Tay Yêu Thương')">Điểm Danh & Duyệt ĐRL</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB: TIN TỨC HOẠT ĐỘNG KÈM LINK FACEBOOK (THEO BẢN THẢO) -->
+    <!-- ========================================================================= -->
+    <section class="tab-pane" id="tab-news">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Tin Tức</h2>
+          <span>Cập nhật liên tục các tin tức, phóng sự và chiến dịch của CLB SVTN Khoa CNTT — Kèm đường dẫn xem trực tiếp trên Facebook</span>
+        </div>
+        <button class="btn btn-primary role-manager-allowed" onclick="window.openAddNewsModal()">
+          Đăng Tin Tức Mới
+        </button>
+      </div>
+
+      <!-- Bộ lọc chuyên mục tin tức -->
+      <div class="toolbar">
+        <div style="font-weight:600; font-size:0.875rem;">Lọc theo chuyên mục:</div>
+        <div class="filter-group">
+          <select class="filter-select" id="news-category-filter" onchange="window.filterNewsByCategory(this.value)">
+            <option value="all">Tất cả chuyên mục</option>
+            <option value="Tin tức Hoạt động">Tin tức Hoạt động</option>
+            <option value="Sự kiện & Văn nghệ">Sự kiện & Văn nghệ</option>
+            <option value="Hiến máu & Thiện nguyện">Hiến máu & Thiện nguyện</option>
+            <option value="Tình nguyện Mùa Hè">Tình nguyện Mùa Hè</option>
+          </select>
+        </div>
+        <div style="margin-left:auto; font-size:0.82rem; color:var(--text-muted);">
+          Liên kết Fanpage chính thức: <a href="https://www.facebook.com/dhhp.fit.volunteer" target="_blank" rel="noopener noreferrer" style="color:#1877f2; font-weight:700; text-decoration:none;">fb.com/dhhp.fit.volunteer </a>
+        </div>
+      </div>
+
+      <!-- Lưới card tin tức -->
+      <div class="news-grid" id="news-grid-container">
+        <!-- Render động từ appState.news qua JavaScript -->
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB: THÔNG TIN LIÊN HỆ BAN CHỦ NHIỆM & TRƯỞNG/PHÓ CÁC BAN (ZALO + FB) -->
+    <!-- ========================================================================= -->
+    <section class="tab-pane" id="tab-contact">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Liên Hệ</h2>
+          <span>Kênh liên hệ trực tiếp qua Zalo, Facebook cá nhân, Số điện thoại và Văn phòng Đoàn Khoa CNTT</span>
+        </div>
+      </div>
+
+      <!-- Banner thông tin văn phòng & hotline -->
+      <div class="contact-hero-banner">
+        <div class="contact-hero-content">
+          <div>
+            <h3 style="font-size:1.3rem; margin-bottom:0.4rem;">Văn Phòng Đoàn Thanh Niên - Hội Sinh Viên Khoa CNTT</h3>
+            <p style="font-size:0.9rem; opacity:0.95; line-height:1.5;">
+              Địa chỉ: Tầng 2, Giảng đường B - Trường Đại học Hải Phòng (Cơ sở 1 - Số 171 Phan Đăng Lưu, Kiến An, Hải Phòng)<br/>
+              Email chính thức: <strong>doankhoa.cntt@dhhp.edu.vn</strong> • Hotline hỗ trợ tân sinh viên: <strong>0912.345.678</strong>
+            </p>
+          </div>
+          <div style="text-align:right;">
+            <a href="https://www.facebook.com/dhhp.fit.volunteer" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="background:#ffffff; color:#0369a1 !important; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+              Ghé Thăm Fanpage Facebook
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lưới thông tin liên hệ các cá nhân phụ trách -->
+      <div class="contacts-grid" id="contacts-grid-container">
+        <!-- Render động từ appState.contacts qua JavaScript -->
+      </div>
+
+      <!-- Form gửi tin nhắn hỗ trợ nhanh -->
+      <div class="card" style="margin-top:2rem;">
+        <div class="card-title">Gửi Yêu Cầu Hỗ Trợ Cho Ban Chủ Nhiệm</div>
+        <form id="form-quick-contact">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="contact-msg-name">Họ và tên bạn (*):</label>
+              <input type="text" class="form-control" id="contact-msg-name" placeholder="Nguyễn Văn A" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contact-msg-phone">Số điện thoại / Zalo (*):</label>
+              <input type="tel" class="form-control" id="contact-msg-phone" placeholder="09xxxxxxxx" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contact-msg-target">Ban bạn muốn liên hệ:</label>
+            <select class="form-control" id="contact-msg-target">
+              <option value="Ban Chủ nhiệm">Ban Chủ nhiệm (Tổng phụ trách & Phó phụ trách)</option>
+              <option value="Ban Hậu cần - Tình nguyện">Ban Hậu cần - Tình nguyện</option>
+              <option value="Ban Truyền thông">Ban Truyền thông</option>
+              <option value="Ban Văn nghệ">Ban Văn nghệ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contact-msg-content">Nội dung câu hỏi / cần hỗ trợ (*):</label>
+            <textarea class="form-control" id="contact-msg-content" rows="3" placeholder="Nhập câu hỏi về thủ tục nhập học K27, đăng ký tham gia CLB, điểm rèn luyện..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            Gửi Tin Nhắn Cho BCN
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 4: CỔNG SINH VIÊN & ĐIỂM RÈN LUYỆN CÁ NHÂN (STUDENT PORTAL) -->
+    <!-- ========================================================================= -->
+    <section class="tab-pane" id="tab-student-portal">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Cổng Thông Tin Sinh Viên & Điểm Rèn Luyện</h2>
+          <span>Tra cứu điểm rèn luyện, lịch sử tham gia phong trào, đăng ký hoạt động và in thẻ TNV</span>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-secondary" onclick="window.viewStudentCardByName('Trần Bảo Trân', '2411400089', 'CNTT2.K24', 'Ban Truyền thông', 94)">
+            Xem Thẻ TNV
+          </button>
+          <button class="btn btn-primary" onclick="window.viewStudentCertByName('Trần Bảo Trân', '2411400089', 'CNTT2.K24', 'Ban Truyền thông', 94, 10)">
+            Giấy Chứng Nhận
+          </button>
+        </div>
+      </div>
+
+      <!-- Hồ sơ sinh viên cá nhân -->
+      <div class="student-portal-grid" id="student-portal-content">
+        <div class="student-profile-card">
+          <h3 style="font-size:1.3rem; font-weight:800; color:var(--text-main); margin-bottom:0.25rem;">Trần Bảo Trân</h3>
+          <div style="color:var(--primary); font-weight:700; font-size:0.9rem; margin-bottom:1rem;">MSSV: 2411400089 — CNTT2.K24</div>
+
+          <div class="points-circle-badge">
+            <span style="font-size:2.2rem; font-weight:900; line-height:1; color:white;">94</span>
+            <span style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:white; opacity:0.9;">Điểm Rèn Luyện</span>
+          </div>
+
+          <div style="margin: 1.25rem 0; width:100%;">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:0.3rem;">
+              <span>Xếp loại rèn luyện:</span>
+              <span class="badge badge-success">XUẤT SẮC (Top 5%)</span>
+            </div>
+            <div class="progress-track" style="height:10px;">
+              <div class="progress-fill" style="width: 94%;"></div>
+            </div>
+          </div>
+
+          <div style="text-align:left; width:100%; font-size:0.85rem; border-top:1px solid var(--border-color); padding-top:1rem; display:flex; flex-direction:column; gap:0.5rem;">
+            <div><strong>Ban sinh hoạt:</strong> Ban Truyền thông</div>
+            <div><strong>Vị trí:</strong> Thành viên Content & Thiết kế</div>
+            <div><strong>Số điện thoại:</strong> 0912.000.111</div>
+            <div><strong>Email:</strong> baotran@hpuni.edu.vn</div>
+            <div><strong>Số hoạt động đã tích lũy:</strong> 10 chương trình</div>
+          </div>
+        </div>
+
+        <div>
+          <!-- Lịch sử hoạt động & Điểm danh của Sinh viên -->
+          <div class="card" style="margin-bottom:1.5rem;">
+            <div class="card-title">
+              <span>Lịch Sử Hoạt Động & Điểm Rèn Luyện Đã Nhận (+ĐRL)</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Hoạt động phong trào</th>
+                    <th>Thời gian</th>
+                    <th>Nhiệm vụ</th>
+                    <th style="text-align:center;">Điểm danh</th>
+                    <th style="text-align:center;">+ Điểm Rèn Luyện</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Chào Đón Tân Sinh Viên K27 Khoa CNTT</strong></td>
+                    <td>05/09/2026</td>
+                    <td>Quay dựng video phỏng vấn tân SV</td>
+                    <td style="text-align:center;"><span class="badge badge-success">Có mặt đúng giờ</span></td>
+                    <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800;">+3 ĐRL</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Chiến Dịch Mùa Hè Xanh 2026</strong></td>
+                    <td>15/07/2026</td>
+                    <td>Chụp ảnh tư liệu phóng sự hè</td>
+                    <td style="text-align:center;"><span class="badge badge-success">Có mặt đúng giờ</span></td>
+                    <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800;">+5 ĐRL</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tiếp Sức Mùa Thi 2026 - HPUNI</strong></td>
+                    <td>27/06/2026</td>
+                    <td>Phụ trách đưa tin Fanpage</td>
+                    <td style="text-align:center;"><span class="badge badge-success">Có mặt đúng giờ</span></td>
+                    <td style="text-align:center;"><span class="badge badge-success" style="font-weight:800;">+4 ĐRL</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Các hoạt động đang mở đăng ký -->
+          <div class="card">
+            <div class="card-title">
+              <span>Các Hoạt Động Đang Mở Đăng Ký TNV</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; background:var(--gray-50); padding:0.75rem 1rem; border-radius:var(--radius-md); border:1px solid var(--border-color); flex-wrap:wrap; gap:0.5rem;">
+                <div>
+                  <strong style="color:var(--text-main);">Đêm Nhạc Gây Quỹ "Vòng Tay Yêu Thương"</strong>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">Diễn ra ngày 20/09/2026 — Cộng +3 Điểm rèn luyện</div>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="window.quickRegisterForCurrentStudent('Đêm Nhạc Gây Quỹ Vòng Tay Yêu Thương')">Đăng Ký Tham Gia</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 5: ĐƠN ỨNG TUYỂN CÁC CLB & BAN CHUYÊN MÔN (RECRUITMENT) -->
+    <!-- ========================================================================= -->
+    <section class="tab-pane" id="tab-recruitment">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Quản Lý Đơn Ứng Tuyển Các Câu Lạc Bộ & Ban Chuyên Môn</h2>
+          <span>Hệ thống tiếp nhận, xét duyệt và phân bổ đơn ứng tuyển vào các Câu Lạc Bộ trực thuộc Khoa CNTT</span>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-apply')">
+          Mở Form Nộp Đơn Online
+        </button>
+      </div>
+
+      <div class="card" style="background:var(--primary-light); border-color:#bae6fd; margin-bottom:1.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <strong style="color:var(--primary-dark); font-size:0.95rem;">Cổng Đăng Ký Trực Tuyến Ứng Tuyển Các Câu Lạc Bộ Khoa CNTT</strong>
+            <p style="font-size:0.85rem; color:var(--primary-dark); margin-top:2px;">
+              Sinh viên có thể đăng ký tham gia các CLB & Ban chuyên môn: <strong>CLB Sinh viên Tình nguyện</strong> (Ban Truyền thông, Ban Văn nghệ, Ban Hậu cần, Ban Tình nguyện, Ban Đối ngoại), <strong>CLB Tin học & Sáng tạo Trẻ</strong>, <strong>CLB Tiếng Anh CNTT</strong>, <strong>CLB Thể thao & E-Sports</strong>.
+            </p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-apply')">Mở Form Ứng Tuyển Các CLB</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Họ tên / MSSV / Lớp</th>
+              <th>Liên hệ</th>
+              <th>Nguyện vọng CLB / Ban</th>
+              <th>Kỹ năng & Lý do tham gia</th>
+              <th>Ngày gửi</th>
+              <th>Trạng thái</th>
+              <th style="text-align:right;">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="applications-table-body">
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Hoàng Minh Đức</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 2711400101 — CNTT1.K27</div>
+              </td>
+              <td>0987.654.321<br/><span style="font-size:0.75rem; color:var(--text-muted);">minhduc@gmail.com</span></td>
+              <td><span class="badge badge-success">Ban Tình nguyện</span></td>
+              <td style="max-width:280px; font-size:0.8rem;">
+                <strong>Kỹ năng:</strong> Hoạt náo, biết chơi bóng đá, có xe máy.<br/>
+                <em>"Muốn cống hiến cho phong trào tình nguyện của Khoa CNTT."</em>
+              </td>
+              <td>01/09/2026</td>
+              <td><span class="badge badge-success">Đã duyệt trúng tuyển</span></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-outline-primary" onclick="window.showToast('Đơn ứng tuyển của Hoàng Minh Đức đã được duyệt trúng tuyển!', 'info')">Xem Chi Tiết</button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Nguyễn Thị Thu Hà</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">MSSV: 2711400202 — CNTT2.K27</div>
+              </td>
+              <td>0933.111.222<br/><span style="font-size:0.75rem; color:var(--text-muted);">thuha27@gmail.com</span></td>
+              <td><span class="badge badge-purple">Ban Văn nghệ</span></td>
+              <td style="max-width:280px; font-size:0.8rem;">
+                <strong>Kỹ năng:</strong> Múa dân gian, nhảy hiện đại Kpop, từng làm MC cấp 3.<br/>
+                <em>"Muốn tham gia đội tuyển văn nghệ Khoa CNTT biểu diễn Chào tân SV."</em>
+              </td>
+              <td>02/09/2026</td>
+              <td><span class="badge badge-warning">Chờ phỏng vấn</span></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-success" onclick="window.convertAppToMember('APP-02')">Duyệt Đơn</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 6: KHEN THƯỞNG & BẰNG KHEN (HALL OF FAME) -->
+    <!-- ========================================================================= -->
+    <section class="tab-pane" id="tab-halloffame">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Bảng Vinh Danh Tình Nguyện Viên Tiêu Biểu</h2>
+          <span>Xếp hạng dựa trên Điểm Rèn Luyện & Số hoạt động phong trào đã hoàn thành</span>
+        </div>
+      </div>
+
+      <!-- Top gương mặt tiêu biểu -->
+      <div class="fame-grid" id="hall-of-fame-cards">
+        <div class="fame-card">
+          <div class="fame-badge-crown" style="font-size:1.1rem; font-weight:800; color:#b45309;">#1</div>
+          <h3 style="font-size:1.15rem; font-weight:800; color:var(--text-main); margin-top:0.35rem;">Nguyễn Văn Kiên</h3>
+          <div style="color:var(--primary); font-weight:700; font-size:0.85rem; margin-bottom:0.75rem;">MSSV: 2411400001 — CNTT1.K24</div>
+          <div style="background:var(--gray-50); padding:0.6rem; border-radius:var(--radius-md); font-size:0.8rem; margin-bottom:1rem;">
+            <div>Điểm Rèn Luyện: <strong style="color:#16a34a; font-size:1rem;">98 ĐRL</strong></div>
+            <div>Hoạt động hoàn thành: <strong>18 chương trình</strong></div>
+            <div>Ban: <strong>Ban Chủ nhiệm CLB</strong></div>
+          </div>
+          <div style="display:flex; gap:0.4rem; justify-content:center;">
+            <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Nguyễn Văn Kiên', '2411400001', 'CNTT1.K24', 'Ban Chủ nhiệm', 98)">Thẻ</button>
+            <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Nguyễn Văn Kiên', '2411400001', 'CNTT1.K24', 'Ban Chủ nhiệm', 98, 18)">Bằng Khen</button>
+          </div>
+        </div>
+
+        <div class="fame-card">
+          <div class="fame-badge-crown" style="font-size:1.1rem; font-weight:800; color:#64748b;">#2</div>
+          <h3 style="font-size:1.15rem; font-weight:800; color:var(--text-main); margin-top:0.35rem;">Lê Hoàng Nam</h3>
+          <div style="color:var(--primary); font-weight:700; font-size:0.85rem; margin-bottom:0.75rem;">MSSV: 2411400112 — CNTT1.K24</div>
+          <div style="background:var(--gray-50); padding:0.6rem; border-radius:var(--radius-md); font-size:0.8rem; margin-bottom:1rem;">
+            <div>Điểm Rèn Luyện: <strong style="color:#16a34a; font-size:1rem;">96 ĐRL</strong></div>
+            <div>Hoạt động hoàn thành: <strong>14 chương trình</strong></div>
+            <div>Ban: <strong>Ban Truyền thông</strong></div>
+          </div>
+          <div style="display:flex; gap:0.4rem; justify-content:center;">
+            <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Lê Hoàng Nam', '2411400112', 'CNTT1.K24', 'Ban Truyền thông', 96)">Thẻ</button>
+            <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Lê Hoàng Nam', '2411400112', 'CNTT1.K24', 'Ban Truyền thông', 96, 14)">Bằng Khen</button>
+          </div>
+        </div>
+
+        <div class="fame-card">
+          <div class="fame-badge-crown" style="font-size:1.1rem; font-weight:800; color:#b45309;">#3</div>
+          <h3 style="font-size:1.15rem; font-weight:800; color:var(--text-main); margin-top:0.35rem;">Đỗ Khánh Linh</h3>
+          <div style="color:var(--primary); font-weight:700; font-size:0.85rem; margin-bottom:0.75rem;">MSSV: 2511400555 — CNTT1.K25</div>
+          <div style="background:var(--gray-50); padding:0.6rem; border-radius:var(--radius-md); font-size:0.8rem; margin-bottom:1rem;">
+            <div>Điểm Rèn Luyện: <strong style="color:#16a34a; font-size:1rem;">95 ĐRL</strong></div>
+            <div>Hoạt động hoàn thành: <strong>12 chương trình</strong></div>
+            <div>Ban: <strong>Ban Văn nghệ</strong></div>
+          </div>
+          <div style="display:flex; gap:0.4rem; justify-content:center;">
+            <button class="btn btn-sm btn-secondary" onclick="window.viewStudentCardByName('Đỗ Khánh Linh', '2511400555', 'CNTT1.K25', 'Ban Văn nghệ', 95)">Thẻ</button>
+            <button class="btn btn-sm btn-primary" onclick="window.viewStudentCertByName('Đỗ Khánh Linh', '2511400555', 'CNTT1.K25', 'Ban Văn nghệ', 95, 12)">Bằng Khen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hướng dẫn cấp Bằng khen & Thẻ điện tử -->
+      <div class="card" style="margin-top:2rem;">
+        <div class="card-title">
+          <span>Xuất Giấy Chứng Nhận & Thẻ Tình Nguyện Viên</span>
+        </div>
+        <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:1rem;">
+          Ban Chủ nhiệm và Quản lý có thể bấm vào nút "Bằng khen" hoặc "Thẻ" ở bảng Thành viên để tạo Giấy chứng nhận hoàn thành công tác tình nguyện chuẩn mẫu Đoàn Trường ĐH Hải Phòng và in ấn trực tiếp (hỗ trợ lưu PDF / In máy in).
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 7: QUẢN LÝ TÀI KHOẢN & PHÂN QUYỀN (USERS MANAGER - ADMIN ONLY) -->
+    <!-- ========================================================================= -->
+    <section class="tab-pane role-admin-only" id="tab-users-manager">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Quản Lý Tài Khoản & Phân Quyền Người Dùng</h2>
+          <span>Phân quyền 3 cấp độ: Admin (Quản trị viên), Chủ nhiệm / Quản lý Ban, và Sinh viên / Tình nguyện viên</span>
+        </div>
+        <button class="btn btn-primary" onclick="window.openAddUserModal()">
+          Thêm / Cấp Quyền Tài Khoản Mới
+        </button>
+      </div>
+
+      <!-- Bảng danh sách người dùng & phân quyền -->
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Họ tên & Tài khoản</th>
+              <th>Email / MSSV</th>
+              <th>Vai trò hiện tại</th>
+              <th>Ban / Phạm vi quản lý</th>
+              <th>Số điện thoại</th>
+              <th>Mật khẩu</th>
+              <th style="text-align:right;">Thao tác phân quyền</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body">
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Quản Trị Viên Khoa CNTT</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Username: <code>admin</code></div>
+              </td>
+              <td>admin.cntt@hpuni.edu.vn</td>
+              <td><span class="badge badge-danger">Admin Toàn Quyền</span></td>
+              <td>Toàn bộ hệ thống & CSDL</td>
+              <td>0900.000.000</td>
+              <td><code>••••••••</code></td>
+              <td style="text-align:right;"><span class="badge badge-secondary">Hệ thống</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Nguyễn Văn Kiên</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Username: <code>kiendhhp</code></div>
+              </td>
+              <td>kiendhhp@hpuni.edu.vn</td>
+              <td><span class="badge badge-amber">Chủ Nhiệm CLB</span></td>
+              <td>Ban Chủ nhiệm & Toàn CLB</td>
+              <td>0912.345.678</td>
+              <td><code>••••••••</code></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-outline-primary" onclick="window.editUser('USR-001')">Sửa</button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Lê Hoàng Nam</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Username: <code>nammedia</code></div>
+              </td>
+              <td>nammedia@hpuni.edu.vn</td>
+              <td><span class="badge badge-primary">Quản Lý Ban</span></td>
+              <td>Ban Truyền thông</td>
+              <td>0912.888.111</td>
+              <td><code>••••••••</code></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-outline-primary" onclick="window.editUser('USR-002')">Sửa</button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div style="font-weight:700; color:var(--primary-dark);">Trần Bảo Trân</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Username: <code>2411400089</code></div>
+              </td>
+              <td>baotran@hpuni.edu.vn</td>
+              <td><span class="badge badge-success">Sinh Viên / TNV</span></td>
+              <td>Ban Truyền thông</td>
+              <td>0912.000.111</td>
+              <td><code>••••••••</code></td>
+              <td style="text-align:right;">
+                <button class="btn btn-sm btn-outline-primary" onclick="window.editUser('USR-003')">Sửa</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- FOOTER -->
+  <!-- ========================================================================= -->
+  <footer class="footer no-print">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <h3>CLB SINH VIÊN TÌNH NGUYỆN KHOA CÔNG NGHỆ THÔNG TIN</h3>
+        <p>
+          Trường Đại học Hải Phòng — Địa chỉ: Số 171 Phan Đăng Lưu, Kiến An, TP. Hải Phòng.<br/>
+          Hệ thống quản lý: Ban Truyền thông, Ban Văn nghệ, Ban Hậu cần, Quản lý SV hoạt động, Điểm danh & Điểm rèn luyện.
+        </p>
+      </div>
+      <div class="footer-links">
+        <h4>Chuyên Mục</h4>
+        <ul>
+          <li><a href="#" data-tab-target="clubs" style="color:inherit; text-decoration:none;">Quản lý Ban / CLB</a></li>
+          <li id="footer-link-members" class="role-manager-allowed"><a href="#" data-tab-target="members" style="color:inherit; text-decoration:none;">Danh sách Tình nguyện viên</a></li>
+          <li><a href="#" data-tab-target="campaigns" style="color:inherit; text-decoration:none;">Hoạt động & Điểm danh</a></li>
+          <li><a href="#" data-tab-target="student-portal" style="color:inherit; text-decoration:none;">Cổng Sinh Viên & ĐRL</a></li>
+          <li><a href="#" data-tab-target="halloffame" style="color:inherit; text-decoration:none;">Bảng Vinh danh</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Liên Hệ Ban Chủ Nhiệm</h4>
+        <ul>
+          <li>Hotline: 0912.345.678</li>
+          <li>Email: svtn.cntt@dhhp.edu.vn</li>
+          <li>Fanpage: CLB SVTN Khoa CNTT - ĐH Hải Phòng</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2026 CLB Sinh viên Tình nguyện Khoa CNTT - Trường Đại học Hải Phòng. Hệ thống Quản trị Hoạt động & Điểm Rèn Luyện Sinh Viên.
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- MODALS (CỬA SỔ BẬT LÊN) -->
+  <!-- ========================================================================= -->
+
+  <!-- MODAL 1: THÊM / SỬA THÀNH VIÊN -->
+  <div class="modal-backdrop" id="modal-member">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-member-title">Thêm Tình Nguyện Viên Mới</h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="form-add-member">
+        <input type="hidden" id="member-edit-id" />
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="member-name">Họ và Tên (*):</label>
+              <input type="text" class="form-control" id="member-name" placeholder="Nguyễn Văn A" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="member-student-id">Mã sinh viên (MSSV) (*):</label>
+              <input type="text" class="form-control" id="member-student-id" placeholder="2511400123" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="member-class">Lớp / Chi đoàn (*):</label>
+              <input type="text" class="form-control" id="member-class" placeholder="VD: CNTT2.K24, CNTT3.K21" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="member-major">Ngành đào tạo (Khoa CNTT) (*):</label>
+              <select class="form-control" id="member-major" required>
+                <option value="Công nghệ thông tin">Công nghệ thông tin</option>
+                <option value="Trí tuệ nhân tạo và Khoa học dữ liệu">Trí tuệ nhân tạo và Khoa học dữ liệu</option>
+                <option value="Thiết kế game và Multimedia (CLC)">Thiết kế game và Multimedia (CLC)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="member-dept">Ban / Đơn vị trực thuộc (*):</label>
+              <select class="form-control" id="member-dept">
+                <option value="Ban Chủ nhiệm">Ban Chủ nhiệm (Tổng phụ trách & Điều hành chung)</option>
+                <option value="Ban Hậu cần - Tình nguyện">Ban Hậu cần - Tình nguyện (Hậu cần, kỹ thuật & xung kích)</option>
+                <option value="Ban Truyền thông">Ban Truyền thông (Media, content & thiết kế)</option>
+                <option value="Ban Văn nghệ">Ban Văn nghệ (Biểu diễn nghệ thuật & sự kiện)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="member-role">Chức vụ trong Ban:</label>
+              <input type="text" class="form-control" id="member-role" placeholder="Trưởng ban / Phó ban / Thành viên" value="Thành viên" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="member-status">Trạng thái hoạt động:</label>
+            <select class="form-control" id="member-status">
+              <option value="active">Đang hoạt động</option>
+              <option value="inactive">Tạm nghỉ</option>
+              <option value="alumnus">Cựu thành viên</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="member-phone">Số điện thoại:</label>
+              <input type="tel" class="form-control" id="member-phone" placeholder="09xxxxxxxx" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="member-email">Email:</label>
+              <input type="email" class="form-control" id="member-email" placeholder="sv.cntt@hpuni.edu.vn" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="member-points">Điểm rèn luyện hiện tại (ĐRL):</label>
+              <input type="number" class="form-control" id="member-points" value="90" min="0" max="100" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="member-campaigns">Số hoạt động đã hoàn thành:</label>
+              <input type="number" class="form-control" id="member-campaigns" value="0" min="0" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="member-avatar">Ảnh chân dung thẻ TNV (URL hoặc images/...):</label>
+              <input type="text" class="form-control" id="member-avatar" placeholder="https://... hoặc images/avatar.jpg" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="member-join-date">Ngày vào CLB:</label>
+              <input type="date" class="form-control" id="member-join-date" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="member-notes">Ghi chú & Kỹ năng đặc biệt:</label>
+            <textarea class="form-control" id="member-notes" rows="2" placeholder="Ví dụ: Thiết kế Photoshop, múa đương đại, đánh đàn guitar, quản lý đồ đạc..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu Tình Nguyện Viên</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TẠO HOẠT ĐỘNG MỚI -->
+  <div class="modal-backdrop" id="modal-campaign">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-campaign-title">Tạo Hoạt Động Mới & Quy Định Điểm Rèn Luyện</h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="form-add-campaign">
+        <input type="hidden" id="camp-edit-id" />
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="camp-title">Tên hoạt động / chương trình (*):</label>
+            <input type="text" class="form-control" id="camp-title" placeholder="Ví dụ: Chào Đón Tân Sinh Viên K27 Khoa CNTT" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="camp-category">Lĩnh vực phong trào:</label>
+              <select class="form-control" id="camp-category">
+                <option value="Chào Tân Sinh Viên">Chào Tân Sinh Viên</option>
+                <option value="Hỗ trợ Giáo dục">Hỗ trợ Giáo dục</option>
+                <option value="Văn nghệ & Biểu diễn">Văn nghệ & Biểu diễn</option>
+                <option value="Truyền thông & Sự kiện">Truyền thông & Sự kiện</option>
+                <option value="Bảo vệ Môi trường">Bảo vệ Môi trường</option>
+                <option value="An sinh Xã hội">An sinh Xã hội</option>
+                <option value="Y tế & Sức khỏe">Y tế & Sức khỏe</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="camp-status">Trạng thái:</label>
+              <select class="form-control" id="camp-status">
+                <option value="recruiting">Đang tuyển TNV</option>
+                <option value="ongoing" selected>Đang triển khai / Điểm danh</option>
+                <option value="completed">Đã hoàn thành</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="camp-location">Địa điểm tổ chức (*):</label>
+            <input type="text" class="form-control" id="camp-location" placeholder="Giảng đường B ĐH Hải Phòng, Hội trường A..." required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="camp-start">Ngày bắt đầu (*):</label>
+              <input type="date" class="form-control" id="camp-start" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="camp-end">Ngày kết thúc (*):</label>
+              <input type="date" class="form-control" id="camp-end" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="camp-volunteers">Chỉ tiêu TNV (người):</label>
+              <input type="number" class="form-control" id="camp-volunteers" value="30" min="1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="camp-points">Mức cộng Điểm Rèn Luyện (+ĐRL) (*):</label>
+              <input type="number" class="form-control" id="camp-points" value="2" min="1" max="20" required />
+              <small style="color:var(--text-muted); font-size:0.75rem;">Mặc định: +2 Điểm Rèn Luyện cho mỗi hoạt động</small>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="camp-leader">Trưởng Ban tổ chức:</label>
+              <input type="text" class="form-control" id="camp-leader" placeholder="Họ tên người phụ trách" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="camp-leader-phone">SĐT Trưởng BTC:</label>
+              <input type="tel" class="form-control" id="camp-leader-phone" placeholder="09xxxxxxxx" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="camp-image">Ảnh Bìa Hoạt Động (URL hoặc images/...):</label>
+            <input type="text" class="form-control" id="camp-image" placeholder="https://... hoặc images/hoat-dong.jpg" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="camp-desc">Mô tả & Phân công các Ban:</label>
+            <textarea class="form-control" id="camp-desc" rows="3" placeholder="Phân công Ban Truyền thông chụp ảnh, Ban Văn nghệ biểu diễn, Ban Hậu cần chuẩn bị nước và bàn ghế..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Hủy</button>
+          <button type="submit" class="btn btn-primary">Tạo Hoạt Động</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: QUẢN LÝ SINH VIÊN CỦA HOẠT ĐỘNG & THỰC HIỆN ĐIỂM DANH (FULL ATTENDANCE ENGINE) -->
+  <div class="modal-backdrop" id="modal-campaign-detail">
+    <div class="modal-dialog" style="max-width: 980px; width: 95vw;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="camp-attendance-modal-title">Quản Lý Sinh Viên & Điểm Danh Hoạt Động</h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <div class="modal-body" id="campaign-details-content" style="max-height: 75vh; overflow-y: auto;">
+        <div style="background:var(--primary-light); padding:1rem; border-radius:var(--radius-md); margin-bottom:1.25rem; border:1px solid #bae6fd;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h4 id="camp-modal-header-name" style="color:var(--primary-dark); font-size:1.15rem; font-weight:800; margin:0;">Chào Đón Tân Sinh Viên K27 Khoa CNTT</h4>
+            <span class="badge badge-warning" id="camp-modal-header-points" style="font-size:0.9rem; font-weight:800;">+3 Điểm Rèn Luyện</span>
+          </div>
+          <div style="font-size:0.85rem; color:var(--text-main); margin-top:0.5rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.5rem;">
+            <div><strong>Thời gian:</strong> <span id="camp-modal-header-time">05/09/2026</span></div>
+            <div><strong>Địa điểm:</strong> <span id="camp-modal-header-loc">Giảng đường B - ĐH Hải Phòng</span></div>
+            <div><strong>Trưởng BTC:</strong> <span id="camp-modal-header-lead">Nguyễn Văn Kiên</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+          <h4 style="font-size:1rem; font-weight:700; color:var(--text-main); margin:0;">
+            Danh Sách Sinh Viên & Bảng Điểm Danh (<span id="camp-modal-member-count">3</span> SV)
+          </h4>
+          <button class="btn btn-sm btn-primary role-manager-allowed" id="btn-add-student-to-camp" onclick="window.openRegisterModalForCurrentCamp()">
+            Thêm Sinh Viên Vào Danh Sách
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Họ tên & MSSV</th>
+                <th>Lớp / Chi đoàn</th>
+                <th>Ban / Nhiệm vụ phụ trách</th>
+                <th style="text-align:center;">Trạng thái Điểm danh</th>
+                <th style="text-align:center;">Cộng Điểm Rèn Luyện</th>
+                <th style="text-align:right;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="camp-modal-attendance-table-body">
+              <tr>
+                <td>
+                  <strong>Nguyễn Văn Kiên</strong><br/>
+                  <small style="color:var(--text-muted);">MSSV: 2411400001</small>
+                </td>
+                <td>CNTT1.K24</td>
+                <td>Ban Chủ nhiệm — Trưởng ban tổ chức sự kiện</td>
+                <td style="text-align:center;">
+                  <button class="btn btn-sm btn-success" onclick="this.textContent = (this.textContent.includes('Có mặt') ? 'Vắng mặt' : 'Đã điểm danh (Có mặt)'); this.className = (this.textContent.includes('Có mặt') ? 'btn btn-sm btn-success' : 'btn btn-sm btn-secondary');">
+                    Đã điểm danh (Có mặt)
+                  </button>
+                </td>
+                <td style="text-align:center;"><span class="badge badge-success">+3 ĐRL</span></td>
+                <td style="text-align:right;">
+                  <button class="btn btn-sm btn-secondary" onclick="window.showToast('Đã cập nhật phân công nhiệm vụ', 'info')">Sửa</button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Lê Hoàng Nam</strong><br/>
+                  <small style="color:var(--text-muted);">MSSV: 2411400112</small>
+                </td>
+                <td>CNTT1.K24</td>
+                <td>Ban Truyền thông — Quay phim, chụp ảnh tư liệu</td>
+                <td style="text-align:center;">
+                  <button class="btn btn-sm btn-success" onclick="this.textContent = (this.textContent.includes('Có mặt') ? 'Vắng mặt' : 'Đã điểm danh (Có mặt)'); this.className = (this.textContent.includes('Có mặt') ? 'btn btn-sm btn-success' : 'btn btn-sm btn-secondary');">
+                    Đã điểm danh (Có mặt)
+                  </button>
+                </td>
+                <td style="text-align:center;"><span class="badge badge-success">+3 ĐRL</span></td>
+                <td style="text-align:right;">
+                  <button class="btn btn-sm btn-secondary" onclick="window.showToast('Đã cập nhật phân công nhiệm vụ', 'info')">Sửa</button>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Trần Bảo Trân</strong><br/>
+                  <small style="color:var(--text-muted);">MSSV: 2411400089</small>
+                </td>
+                <td>CNTT2.K24</td>
+                <td>Ban Truyền thông — Phỏng vấn & Đăng bài fanpage</td>
+                <td style="text-align:center;">
+                  <button class="btn btn-sm btn-success" onclick="this.textContent = (this.textContent.includes('Có mặt') ? 'Vắng mặt' : 'Đã điểm danh (Có mặt)'); this.className = (this.textContent.includes('Có mặt') ? 'btn btn-sm btn-success' : 'btn btn-sm btn-secondary');">
+                    Đã điểm danh (Có mặt)
+                  </button>
+                </td>
+                <td style="text-align:center;"><span class="badge badge-success">+3 ĐRL</span></td>
+                <td style="text-align:right;">
+                  <button class="btn btn-sm btn-secondary" onclick="window.showToast('Đã cập nhật phân công nhiệm vụ', 'info')">Sửa</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+        <button type="button" class="btn btn-secondary" data-modal-close>Đóng</button>
+        <div style="display:flex; gap:0.5rem;" id="camp-attendance-footer-actions">
+          <!-- Render động các nút -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: THÊM SINH VIÊN VÀO HOẠT ĐỘNG -->
+  <div class="modal-backdrop" id="modal-register-camp">
+    <div class="modal-dialog" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Thêm Sinh Viên Tham Gia Hoạt Động</h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="reg-camp-id" />
+        <h4 id="reg-camp-title-display" style="font-size:1rem; font-weight:700; color:var(--primary); margin-bottom:1rem;"></h4>
+        
+        <div class="form-group">
+          <label class="form-label" for="reg-member-select">Chọn sinh viên từ danh sách CLB:</label>
+          <select class="form-control" id="reg-member-select">
+            <!-- Render từ js/app.js -->
+          </select>
+        </div>
+
+        <div style="text-align:center; font-size:0.8rem; color:var(--text-muted); margin:0.75rem 0;">— HOẶC nhập nhanh sinh viên mới ngoài CLB —</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="reg-custom-name">Họ và tên SV (*):</label>
+            <input type="text" class="form-control" id="reg-custom-name" placeholder="Nguyễn Văn A" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-custom-student-id">Mã sinh viên (MSSV):</label>
+            <input type="text" class="form-control" id="reg-custom-student-id" placeholder="261140..." />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="reg-custom-class">Lớp / Chi đoàn:</label>
+            <input type="text" class="form-control" id="reg-custom-class" placeholder="CNTT1.K27" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-custom-dept">Ban phụ trách:</label>
+            <select class="form-control" id="reg-custom-dept">
+              <option value="Ban Hậu cần - Tình nguyện">Ban Hậu cần - Tình nguyện</option>
+              <option value="Ban Truyền thông">Ban Truyền thông</option>
+              <option value="Ban Văn nghệ">Ban Văn nghệ</option>
+              <option value="Ban Chủ nhiệm">Ban Chủ nhiệm</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-custom-task">Nhiệm vụ phân công cụ thể:</label>
+          <input type="text" class="form-control" id="reg-custom-task" placeholder="Ví dụ: Trực sảnh B, MC, Đội nhảy, Âm thanh, Phát nước..." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Hủy</button>
+        <button type="button" class="btn btn-primary" onclick="window.submitCampaignRegistration()">Xác Nhận Thêm Vào Hoạt Động</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: THÊM / CHỈNH SỬA BAN / CÂU LẠC BỘ -->
+  <div class="modal-backdrop" id="modal-club">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-club-title">Chỉnh Sửa Thông Tin Ban / CLB</h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="form-edit-club">
+        <input type="hidden" id="club-edit-id" />
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="club-name">Tên Ban / CLB (*):</label>
+              <input type="text" class="form-control" id="club-name" placeholder="Ban Văn nghệ / Ban Truyền thông..." required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="club-icon">Biểu tượng Icon:</label>
+              <input type="text" class="form-control" id="club-icon" placeholder="Ví dụ: BCN, TT, VN, HC" value="CLB" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="club-leader">Trưởng Ban (*):</label>
+              <input type="text" class="form-control" id="club-leader" placeholder="Họ tên Trưởng ban" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="club-leader-phone">SĐT Trưởng ban:</label>
+              <input type="tel" class="form-control" id="club-leader-phone" placeholder="09xxxxxxxx" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="club-deputy">Phó Trưởng Ban:</label>
+              <input type="text" class="form-control" id="club-deputy" placeholder="Họ tên Phó ban" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="club-deputy-phone">SĐT Phó ban:</label>
+              <input type="tel" class="form-control" id="club-deputy-phone" placeholder="09xxxxxxxx" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="club-cover-image">Ảnh Bìa Hoạt Động Của Ban (URL / images/...):</label>
+              <input type="text" class="form-control" id="club-cover-image" placeholder="https://... hoặc images/ten-anh.jpg" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="club-avatar-image">Logo / Ảnh Đại Diện Ban (URL / images/...):</label>
+              <input type="text" class="form-control" id="club-avatar-image" placeholder="https://... hoặc images/logo.png" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="club-leader-avatar">Ảnh Chân Dung Trưởng Ban (URL / images/...):</label>
+              <input type="text" class="form-control" id="club-leader-avatar" placeholder="https://... hoặc images/truong-ban.jpg" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="club-slogan">Khẩu hiệu / Slogan:</label>
+              <input type="text" class="form-control" id="club-slogan" placeholder="Khẩu hiệu hành động của Ban" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="club-desc">Chức năng & Nhiệm vụ chính:</label>
+            <textarea class="form-control" id="club-desc" rows="3" placeholder="Mô tả công việc của Ban..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu Thông Tin Ban</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: ỨNG TUYỂN CÁC CÂU LẠC BỘ & BAN CHUYÊN MÔN KHOA CNTT -->
+  <div class="modal-backdrop" id="modal-apply">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Đơn Ứng Tuyển Các Câu Lạc Bộ & Ban Chuyên Môn Khoa CNTT</h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="form-submit-application">
+        <div class="modal-body">
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+            Chào mừng bạn đến với Cổng đăng ký tham gia các Câu Lạc Bộ & Ban Chuyên môn Khoa CNTT - Trường Đại học Hải Phòng! Hãy chọn CLB / Ban chuyên môn bạn muốn tham gia để cùng rèn luyện kỹ năng, cống hiến và tích lũy Điểm Rèn Luyện nhé.
+          </p>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="apply-name">Họ và Tên (*):</label>
+              <input type="text" class="form-control" id="apply-name" placeholder="Nguyễn Văn B" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="apply-student-id">Mã sinh viên (*):</label>
+              <input type="text" class="form-control" id="apply-student-id" placeholder="2611400..." required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="apply-class">Lớp / Khóa (*):</label>
+              <input type="text" class="form-control" id="apply-class" placeholder="CNTT1.K27" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="apply-major">Ngành đào tạo (Khoa CNTT) (*):</label>
+              <select class="form-control" id="apply-major" required>
+                <option value="Công nghệ thông tin">Công nghệ thông tin</option>
+                <option value="Trí tuệ nhân tạo và Khoa học dữ liệu">Trí tuệ nhân tạo và Khoa học dữ liệu</option>
+                <option value="Thiết kế game và Multimedia (CLC)">Thiết kế game và Multimedia (CLC)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="apply-dept">Nguyện vọng ứng tuyển vào Ban chuyên môn (*):</label>
+            <select class="form-control" id="apply-dept" required>
+              <option value="Ban Hậu cần - Tình nguyện">Ban Hậu cần - Tình nguyện (Hậu cần, kỹ thuật, chuẩn bị vật tư & xung kích)</option>
+              <option value="Ban Truyền thông">Ban Truyền thông (Content, Chụp ảnh/video, Thiết kế ấn phẩm Fanpage)</option>
+              <option value="Ban Văn nghệ">Ban Văn nghệ (Hát, Múa, Nhảy Flashmob, Nhạc cụ, MC sự kiện)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="apply-phone">Số điện thoại (*):</label>
+              <input type="tel" class="form-control" id="apply-phone" placeholder="09xxxxxxxx" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="apply-email">Email liên hệ (*):</label>
+              <input type="email" class="form-control" id="apply-email" placeholder="email@gmail.com" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="apply-skills">Kỹ năng sở trường:</label>
+            <input type="text" class="form-control" id="apply-skills" placeholder="Chụp ảnh máy cơ, lập trình web, đàn guitar, nhảy Kpop, hoạt náo, thiết kế Canva/Photoshop..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="apply-exp">Kinh nghiệm hoạt động trước đây:</label>
+            <input type="text" class="form-control" id="apply-exp" placeholder="Từng tham gia hoạt động đoàn trường THPT, ban tổ chức sự kiện, CLB học thuật..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="apply-reason">Lý do & Nguyện vọng muốn gia nhập CLB / Ban (*):</label>
+            <textarea class="form-control" id="apply-reason" rows="3" placeholder="Chia sẻ mục tiêu, đam mê và nguyện vọng của bạn khi tham gia Câu Lạc Bộ..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Hủy</button>
+          <button type="submit" class="btn btn-primary">Gửi Đơn Ứng Tuyển CLB</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 7: XEM THẺ TÌNH NGUYỆN VIÊN ĐIỆN TỬ (E-CARD) -->
+  <div class="modal-backdrop" id="modal-ecard">
+    <div class="modal-dialog" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Thẻ Tình Nguyện Viên Điện Tử</h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div id="ecard-preview-wrapper">
+          <div class="volunteer-id-card printable-area" id="volunteer-id-card-view">
+            <div class="card-header-badge">
+              <div style="font-size:0.75rem; font-weight:800; letter-spacing:0.5px;">ĐẠI HỌC HẢI PHÒNG</div>
+              <div style="font-size:0.65rem; opacity:0.9;">ĐOÀN THANH NIÊN - HỘI SINH VIÊN KHOA CNTT</div>
+              <div style="font-size:0.9rem; font-weight:900; margin-top:4px; color:#fef08a;">THẺ TÌNH NGUYỆN VIÊN</div>
+            </div>
+            <div class="card-body-badge">
+              <div class="card-photo-box" id="ecard-avatar" style="font-size:1rem; font-weight:700;">HPUNI</div>
+              <div class="card-student-name" id="ecard-name">Nguyễn Văn Kiên</div>
+              <div class="card-student-mssv">MSSV: <span id="ecard-mssv">2411400001</span></div>
+              
+              <div class="card-info-table">
+                <div><span>Lớp:</span> <strong id="ecard-class">CNTT1.K24</strong></div>
+                <div><span>Ban:</span> <strong id="ecard-dept">Ban Chủ nhiệm CLB</strong></div>
+                <div><span>Điểm RL:</span> <strong id="ecard-points" style="color:#16a34a;">98 ĐRL</strong></div>
+                <div><span>Niên khóa:</span> <strong>2024 - 2028</strong></div>
+              </div>
+
+              <div class="card-qr-box">
+                <div style="font-size:0.9rem; font-weight:700; color:var(--primary);">HPUNI-QR</div>
+                <div style="font-size:0.65rem; color:#64748b;">MÃ XÁC THỰC SỐ<br/>HPUNI-SVTN-2026</div>
+              </div>
+            </div>
+            <div class="card-footer-badge">
+              CLB SINH VIÊN TÌNH NGUYỆN KHOA CNTT — HPUNI
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Đóng</button>
+        <button type="button" class="btn btn-primary" onclick="window.printActiveDocument()">In Thẻ TNV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: XUẤT BẰNG KHEN / GIẤY CHỨNG NHẬN -->
+  <div class="modal-backdrop" id="modal-cert">
+    <div class="modal-dialog cert-dialog-custom">
+      <div class="modal-header" style="background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%); color: white; border-bottom: 2px solid #b45309;">
+        <h3 class="modal-title" style="color: #fef08a; display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem;">
+          Giấy Khen / Giấy Chứng Nhận Tình Nguyện HPUNI
+        </h3>
+        <button class="modal-close" data-modal-close style="color: #fef08a;">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 1.25rem; background: #f8fafc;">
+        <!-- Thanh chọn chế độ và xem trước -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <span style="font-size: 0.85rem; font-weight: 700; color: #475569;">Kiểu giấy khen:</span>
+            <div class="btn-group" style="display: inline-flex; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid #cbd5e1;">
+              <button type="button" class="btn btn-sm btn-light active" id="btn-cert-style-custom" onclick="window.setCertStyle('custom')" style="font-size: 0.8rem; padding: 0.35rem 0.75rem; font-weight: 700;">
+                Phôi Khung Tự Tải (Chỉ thay tên)
+              </button>
+              <button type="button" class="btn btn-sm btn-light" id="btn-cert-style-gold" onclick="window.setCertStyle('gold')" style="font-size: 0.8rem; padding: 0.35rem 0.75rem; font-weight: 700;">
+                Mẫu Đỏ Vàng
+              </button>
+              <button type="button" class="btn btn-sm btn-light" id="btn-cert-style-blue" onclick="window.setCertStyle('blue')" style="font-size: 0.8rem; padding: 0.35rem 0.75rem; font-weight: 700;">
+                Mẫu Đoàn Thanh Niên
+              </button>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary role-manager-allowed" id="btn-cert-admin-config" onclick="window.toggleCertAdminDrawer()" style="font-size: 0.8rem; padding: 0.35rem 0.75rem; font-weight: 700; background: #991b1b; border-color: #7f1d1d;">
+              Tải Mẫu Khung & Căn Vị Trí
+            </button>
+          </div>
+          <div style="font-size: 0.8rem; color: #64748b;">
+            Khổ giấy in A4 ngang chuẩn — Tự động điền họ tên sinh viên
+          </div>
+        </div>
+
+        <!-- BẢNG ĐIỀU KHIỂN DÀNH CHO ADMIN: TỰ TẢI PHÔI KHUNG & CĂN CHỈNH TỌA ĐỘ VỊ TRÍ CHỮ -->
+        <div class="cert-admin-panel" id="cert-admin-drawer">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
+            <div style="font-size: 0.95rem; font-weight: 800; color: #991b1b; display: flex; align-items: center; gap: 0.4rem;">
+              BỘ CÔNG CỤ QUẢN TRỊ VIÊN: TẢI KHUNG PHÔI & CĂN VỊ TRÍ TÊN
+            </div>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="window.toggleCertAdminDrawer()" style="padding: 0.2rem 0.6rem; font-size: 0.75rem;">
+              Đóng bảng
+            </button>
+          </div>
+
+          <div class="cert-admin-grid">
+            <!-- Cột 1: Tải lên hình ảnh khung phôi -->
+            <div class="cert-admin-card">
+              <div class="cert-admin-section-title">
+                1. Tải Lên Mẫu Khung (Background)
+              </div>
+              <p style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.6rem; line-height: 1.4;">
+                Admin tải file ảnh mẫu phôi giấy khen của Trường/Khoa (PNG/JPG chuẩn A4 ngang). Hệ thống sẽ giữ nguyên khung và tự động điền tên sinh viên vào ô trống.
+              </p>
+              <div style="margin-bottom: 0.6rem;">
+                <label for="cert-file-input" class="btn btn-sm btn-outline-primary" style="display: block; text-align: center; cursor: pointer; padding: 0.45rem 0.75rem; font-size: 0.8rem; font-weight: 700;">
+                  Chọn file ảnh phôi từ máy tính...
+                </label>
+                <input type="file" id="cert-file-input" accept="image/png, image/jpeg, image/jpg, image/webp" style="display: none;" onchange="window.handleCertFrameUpload(event)" />
+              </div>
+              <div style="display: flex; gap: 0.4rem; margin-bottom: 0.5rem;">
+                <input type="url" class="form-control" id="cert-frame-url-input" placeholder="Hoặc dán URL ảnh phôi (https://...)" style="font-size: 0.78rem; padding: 0.35rem 0.5rem;" />
+                <button type="button" class="btn btn-sm btn-secondary" onclick="window.handleCertFrameUrlApply()" style="font-size: 0.78rem; white-space: nowrap;">
+                  Áp dụng
+                </button>
+              </div>
+              <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
+                <button type="button" class="btn btn-sm btn-light" onclick="window.useSampleCertFrame()" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">
+                  Mẫu phôi HPUNI có sẵn
+                </button>
+                <button type="button" class="btn btn-sm btn-light text-danger" onclick="window.clearCustomCertFrame()" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">
+                  Xóa ảnh phôi
+                </button>
+              </div>
+            </div>
+
+            <!-- Cột 2: Căn chỉnh Họ và Tên sinh viên -->
+            <div class="cert-admin-card">
+              <div class="cert-admin-section-title">
+                2. Căn Vị Trí & Kiểu Chữ Tên Sinh Viên
+              </div>
+              <div class="cert-slider-row">
+                <label for="cfg-name-top">Vị trí tên (từ trên xuống):</label>
+                <input type="range" id="cfg-name-top" min="20" max="85" step="1" value="48" oninput="window.updateCertFrameLiveConfig()" />
+                <span class="cert-slider-val" id="val-name-top">48%</span>
+              </div>
+              <div class="cert-slider-row">
+                <label for="cfg-name-size">Cỡ chữ tên sinh viên:</label>
+                <input type="range" id="cfg-name-size" min="22" max="56" step="1" value="36" oninput="window.updateCertFrameLiveConfig()" />
+                <span class="cert-slider-val" id="val-name-size">36px</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <div>
+                  <label class="form-label" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 2px;">Font chữ:</label>
+                  <select class="form-control" id="cfg-name-font" style="font-size: 0.78rem; padding: 0.25rem 0.4rem;" onchange="window.updateCertFrameLiveConfig()">
+                    <option value="'Cinzel', 'Playfair Display', serif">Cinzel Imperial (Đẳng cấp hoàng gia)</option>
+                    <option value="'Playfair Display', serif">Playfair Display (Trang trọng chính quy)</option>
+                    <option value="'Cormorant Garamond', serif">Cormorant Garamond (Cổ điển tinh tế)</option>
+                    <option value="'Great Vibes', cursive">Great Vibes (Thư pháp nghìn năm)</option>
+                    <option value="'Dancing Script', cursive">Dancing Script (Chữ ký mềm mại)</option>
+                    <option value="'Times New Roman', Times, serif">Times New Roman (Văn bản hành chính)</option>
+                    <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta (Hiện đại)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 2px;">Màu chữ tên:</label>
+                  <select class="form-control" id="cfg-name-color" style="font-size: 0.78rem; padding: 0.25rem 0.4rem;" onchange="window.updateCertFrameLiveConfig()">
+                    <option value="#991b1b">Đỏ son (#991b1b)</option>
+                    <option value="#1e3a8a">Xanh Navy (#1e3a8a)</option>
+                    <option value="#b45309">Vàng đồng (#b45309)</option>
+                    <option value="#0f172a">Đen cổ điển (#0f172a)</option>
+                    <option value="#dc2626">Đỏ tươi (#dc2626)</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display: flex; gap: 1rem; align-items: center; font-size: 0.75rem;">
+                <label style="display: flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                  <input type="checkbox" id="cfg-name-uppercase" checked onchange="window.updateCertFrameLiveConfig()" />
+                  In hoa toàn bộ (UPPERCASE)
+                </label>
+              </div>
+            </div>
+
+            <!-- Cột 3: Tùy chọn các thông tin phụ đi kèm -->
+            <div class="cert-admin-card">
+              <div class="cert-admin-section-title">
+                3. Các Thông Tin Phụ Khác Trên Phôi
+              </div>
+              <p style="font-size: 0.72rem; color: #64748b; margin-bottom: 0.5rem;">
+                (Nếu phôi giấy khen của trường đã in sẵn nội dung nào, bạn chỉ cần bỏ tích ô đó để hệ thống không in đè lên).
+              </p>
+              <div style="display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.78rem;">
+                <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+                  <input type="checkbox" id="cfg-show-meta" checked onchange="window.updateCertFrameLiveConfig()" />
+                  <strong>Hiện MSSV & Chi đoàn / Ban</strong> (ngay dưới tên)
+                </label>
+                <div class="cert-slider-row" style="margin-left: 1.2rem; margin-bottom: 0.3rem;" id="row-cfg-meta-top">
+                  <label for="cfg-meta-top" style="font-size: 0.72rem;">Vị trí MSSV (%):</label>
+                  <input type="range" id="cfg-meta-top" min="25" max="85" step="1" value="56" oninput="window.updateCertFrameLiveConfig()" />
+                  <span class="cert-slider-val" id="val-meta-top">56%</span>
+                </div>
+
+                <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+                  <input type="checkbox" id="cfg-show-achieve" checked onchange="window.updateCertFrameLiveConfig()" />
+                  <strong>Hiện Đoạn văn thành tích khen thưởng</strong>
+                </label>
+                <div class="cert-slider-row" style="margin-left: 1.2rem; margin-bottom: 0.3rem;" id="row-cfg-achieve-top">
+                  <label for="cfg-achieve-top" style="font-size: 0.72rem;">Vị trí câu khen (%):</label>
+                  <input type="range" id="cfg-achieve-top" min="30" max="85" step="1" value="63" oninput="window.updateCertFrameLiveConfig()" />
+                  <span class="cert-slider-val" id="val-achieve-top">63%</span>
+                </div>
+
+                <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+                  <input type="checkbox" id="cfg-show-date" checked onchange="window.updateCertFrameLiveConfig()" />
+                  <strong>Hiện Ngày tháng cấp & Địa điểm</strong> (góc phải)
+                </label>
+
+                <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+                  <input type="checkbox" id="cfg-show-sigs" checked onchange="window.updateCertFrameLiveConfig()" />
+                  <strong>Hiện Chữ ký & Dấu mộc đỏ ĐH Hải Phòng</strong>
+                </label>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.8rem;">
+                <button type="button" class="btn btn-sm btn-secondary" onclick="window.resetCertFrameConfig()" style="font-size: 0.75rem;">
+                  Đặt lại mặc định
+                </button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="window.saveCertFrameConfig()" style="font-size: 0.75rem; background: #15803d; border-color: #166534;">
+                  Lưu cấu hình này
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="certificate-render-wrapper">
+          <!-- Nội dung Giấy khen được render động qua renderCertModal -->
+        </div>
+      </div>
+      <div class="modal-footer" style="background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-size: 0.82rem; color: #64748b;">
+          Đơn vị cấp: <strong>BCH Liên Chi Đoàn Khoa CNTT — ĐH Hải Phòng</strong>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="button" class="btn btn-secondary" data-modal-close>Đóng</button>
+          <button type="button" class="btn btn-primary" onclick="window.printActiveDocument()" style="background: #991b1b; border-color: #7f1d1d;">
+            In Giấy Khen / Xuất PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: CỔNG ĐĂNG NHẬP HỆ THỐNG NỘI BỘ (TÀI KHOẢN DO ADMIN CẤP) -->
+  <div class="modal-backdrop" id="modal-auth">
+    <div class="modal-dialog auth-login-dialog">
+      <!-- HEADER HERO CHỨA LOGO ĐẠI HỌC HẢI PHÒNG VÀ TIÊU ĐỀ HỆ THỐNG -->
+      <div class="auth-header-hero">
+        <button class="modal-close" data-modal-close title="Đóng">&times;</button>
+        <div class="auth-hero-logo-wrap">
+          <img src="/images/logo-dhhp.svg" alt="Logo Trường Đại học Hải Phòng" class="auth-dhhp-logo" onerror="this.src='images/logo-dhhp.svg'" />
+        </div>
+        <div class="auth-hero-school-name">TRƯỜNG ĐẠI HỌC HẢI PHÒNG</div>
+        <h2 class="auth-hero-club-title">CLB SINH VIÊN TÌNH NGUYỆN KHOA CNTT</h2>
+        <div class="auth-hero-subtitle">
+          CỔNG THÔNG TIN & TÀI KHOẢN HỆ THỐNG
+        </div>
+      </div>
+
+      <!-- TABS CHUYỂN ĐỔI: ĐĂNG NHẬP / ĐĂNG KÝ TÀI KHOẢN SINH VIÊN -->
+      <div class="auth-tabs" id="auth-modal-tabs">
+        <button type="button" class="auth-tab-btn active" id="auth-tab-btn-login" onclick="window.switchAuthTab('login')">
+          Đăng Nhập
+        </button>
+        <button type="button" class="auth-tab-btn" id="auth-tab-btn-register" onclick="window.switchAuthTab('register')">
+          Đăng Ký Tài Khoản Sinh Viên
+        </button>
+      </div>
+
+      <!-- FORM 1: ĐĂNG NHẬP HỆ THỐNG -->
+      <form id="form-login" class="auth-form-pane active">
+        <div class="modal-body" style="padding-top:1.15rem;">
+          <div class="form-group">
+            <label class="form-label" for="login-username">
+              <strong>Tên đăng nhập / Mã số sinh viên (MSSV) (*):</strong>
+            </label>
+            <input type="text" class="form-control" id="login-username" placeholder="Nhập tên đăng nhập hoặc MSSV..." required autocomplete="username" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password" style="display:flex; justify-content:space-between;">
+              <strong>Mật khẩu (*):</strong>
+            </label>
+            <div class="password-input-group">
+              <input type="password" class="form-control" id="login-password" placeholder="Nhập mật khẩu..." required autocomplete="current-password" />
+              <button type="button" class="btn-toggle-password" id="btn-toggle-login-pwd" onclick="window.toggleLoginPasswordVisibility()" title="Hiện/Ẩn mật khẩu" style="font-size:0.75rem; font-weight:600; color:#64748b;">Hiện</button>
+            </div>
+          </div>
+
+          <!-- THÔNG TIN HỖ TRỢ DÀNH CHO SINH VIÊN & CÁN BỘ -->
+          <div class="auth-footer-help" style="margin-top:1rem; display:flex; flex-direction:column; gap:0.4rem;">
+            <div>
+              <span>Sinh viên chưa có tài khoản? </span>
+              <a href="javascript:void(0)" onclick="window.switchAuthTab('register')" style="color:#0284c7; font-weight:700;">Đăng ký tài khoản Sinh viên tại đây</a>
+            </div>
+            <div>
+              <span>Quên mật khẩu? </span>
+              <a href="javascript:void(0)" onclick="window.showAdminContactModal()" style="color:#0284c7; font-weight:700;">Liên hệ QTV để cấp lại</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding:0.85rem 1.25rem;">
+          <button type="button" class="btn btn-secondary" data-modal-close>Đóng</button>
+          <button type="submit" class="btn btn-primary" style="padding:0.6rem 1.5rem; font-weight:700;">
+            Đăng Nhập Hệ Thống
+          </button>
+        </div>
+      </form>
+
+      <!-- FORM 2: ĐĂNG KÝ TÀI KHOẢN DÀNH CHO USER SINH VIÊN -->
+      <form id="form-register-student" class="auth-form-pane" style="display:none;">
+        <div class="modal-body" style="padding-top:1rem; max-height:60vh; overflow-y:auto;">
+          <div style="background:#eff6ff; border-left:4px solid #3b82f6; padding:0.65rem 0.85rem; border-radius:var(--radius-sm); margin-bottom:1rem; font-size:0.8rem; color:#1e40af;">
+            Dành cho sinh viên Khoa Công nghệ thông tin - ĐH Hải Phòng tạo tài khoản cá nhân để xem Điểm Rèn Luyện (ĐRL), đăng ký hoạt động tình nguyện và ứng tuyển các Ban CLB.
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="reg-fullname"><strong>Họ và Tên (*):</strong></label>
+              <input type="text" class="form-control" id="reg-fullname" placeholder="Ví dụ: Lê Thị Ngọc Ánh" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-mssv"><strong>Mã số sinh viên (MSSV) (*):</strong></label>
+              <input type="text" class="form-control" id="reg-mssv" placeholder="Ví dụ: 2611400890" required />
+              <small style="font-size:0.72rem; color:var(--text-muted);">MSSV cũng là tên đăng nhập hệ thống của bạn</small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="reg-class"><strong>Lớp sinh hoạt (*):</strong></label>
+              <input type="text" class="form-control" id="reg-class" placeholder="Ví dụ: CNTT2.K24, CNTT3.K21" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-major"><strong>Ngành đào tạo (*):</strong></label>
+              <select class="form-control" id="reg-major" required>
+                <option value="Công nghệ thông tin">Công nghệ thông tin</option>
+                <option value="Trí tuệ nhân tạo và Khoa học dữ liệu">Trí tuệ nhân tạo và Khoa học dữ liệu</option>
+                <option value="Thiết kế game và Multimedia (CLC)">Thiết kế game và Multimedia (CLC)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reg-department"><strong>Ban chuyên môn nguyện vọng / quan tâm:</strong></label>
+            <select class="form-control" id="reg-department">
+              <option value="Ban Hậu cần - Tình nguyện">Ban Hậu cần - Tình nguyện</option>
+              <option value="Ban Truyền thông">Ban Truyền thông</option>
+              <option value="Ban Văn nghệ">Ban Văn nghệ</option>
+              <option value="Ban Chủ nhiệm">Ban Chủ nhiệm</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="reg-phone"><strong>Số điện thoại (*):</strong></label>
+              <input type="tel" class="form-control" id="reg-phone" placeholder="09xxxxxxxx" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-email"><strong>Email liên hệ (*):</strong></label>
+              <input type="email" class="form-control" id="reg-email" placeholder="tensinhvien@dhhp.edu.vn" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="reg-password"><strong>Mật khẩu đăng nhập (*):</strong></label>
+              <input type="password" class="form-control" id="reg-password" placeholder="Tối thiểu 3 ký tự" required autocomplete="new-password" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-password-confirm"><strong>Xác nhận mật khẩu (*):</strong></label>
+              <input type="password" class="form-control" id="reg-password-confirm" placeholder="Nhập lại mật khẩu" required autocomplete="new-password" />
+            </div>
+          </div>
+
+          <div class="auth-footer-help" style="margin-top:0.75rem;">
+            <span>Đã có tài khoản sinh viên hoặc tài khoản quản trị? </span>
+            <a href="javascript:void(0)" onclick="window.switchAuthTab('login')" style="color:#0284c7; font-weight:700;">Quay lại Đăng nhập</a>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding:0.85rem 1.25rem;">
+          <button type="button" class="btn btn-secondary" data-modal-close>Đóng</button>
+          <button type="submit" class="btn btn-success" style="padding:0.6rem 1.5rem; font-weight:700;">
+            Đăng Ký Tài Khoản Sinh Viên
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: THÔNG TIN LIÊN HỆ QUẢN TRỊ VIÊN CẤP TÀI KHOẢN -->
+  <div class="modal-backdrop" id="modal-admin-contact">
+    <div class="modal-dialog" style="max-width:480px;">
+      <div class="modal-header" style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+        <h3 class="modal-title" style="display:flex; align-items:center; gap:0.5rem; font-size:1.05rem;">
+          Cấp Mới & Phục Hồi Tài Khoản
+        </h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <div class="modal-body" style="padding:1.25rem;">
+        <div style="text-align:center; margin-bottom:1rem;">
+          <div style="width:58px; height:58px; margin:0 auto 0.5rem auto; border-radius:50%; background:#e0f2fe; display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:800; color:#0284c7; border:2px solid #bae6fd;">HPUNI</div>
+          <h4 style="margin:0 0 0.25rem 0; color:#0f172a; font-size:1rem;">Bộ Phận Quản Trị Hệ Thống</h4>
+          <p style="margin:0; font-size:0.8rem; color:#64748b;">CLB Sinh viên Tình nguyện Khoa Công nghệ thông tin — ĐH Hải Phòng</p>
+        </div>
+
+        <div style="background:#f1f5f9; border-radius:var(--radius-md); padding:0.85rem 1rem; margin-bottom:1rem; font-size:0.825rem; line-height:1.5; color:#334155;">
+          <p style="margin:0 0 0.5rem 0;">
+            Sinh viên hoặc cán bộ cần khôi phục mật khẩu, xác minh MSSV hoặc nâng quyền quản trị vui lòng liên hệ các đầu mối sau:
+          </p>
+          <ul style="margin:0; padding-left:1.25rem; display:flex; flex-direction:column; gap:0.35rem;">
+            <li><strong>Bí thư Liên chi đoàn Khoa CNTT:</strong> ThS. Quách Duy Thành (Chỉ đạo chung & duyệt cấp quyền Cán bộ/Admin)</li>
+            <li><strong>Chủ nhiệm CLB SV Tình nguyện:</strong> Đ/c Nguyễn Văn Kiên (Duyệt tài khoản Tình nguyện viên & Trưởng ban)</li>
+            <li><strong>Email hỗ trợ công vụ:</strong> <a href="mailto:cntt@dhhp.edu.vn" style="color:#0284c7; font-weight:700;">cntt@dhhp.edu.vn</a></li>
+            <li><strong>Địa chỉ trực tiếp:</strong> Văn phòng Khoa CNTT, Tầng 3 Nhà A, Trường ĐH Hải Phòng (171 Phan Đăng Lưu, Kiến An)</li>
+          </ul>
+        </div>
+
+        <div style="font-size:0.8rem; color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; border-radius:var(--radius-sm); padding:0.6rem 0.8rem;">
+          <em>Lưu ý dành cho sinh viên:</em> Bạn có thể sử dụng ngay chức năng <strong>"Đăng Ký Tài Khoản Sinh Viên"</strong> trên màn hình đăng nhập để tạo tài khoản bằng MSSV cá nhân và trải nghiệm ngay!
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:0.75rem 1.25rem;">
+        <button type="button" class="btn btn-primary" data-modal-close style="width:100%;">Đã Hiểu & Quay Lại Đăng Nhập</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modal-user-edit">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-user-title">Cấp Quyền & Tạo Tài Khoản Người Dùng</h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="form-manage-user">
+        <input type="hidden" id="user-edit-id" value="" />
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="user-edit-name">Họ và Tên (*):</label>
+              <input type="text" class="form-control" id="user-edit-name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="user-edit-username">Tên đăng nhập / MSSV (*):</label>
+              <input type="text" class="form-control" id="user-edit-username" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="user-edit-role">Vai trò / Cấp bậc quyền (*):</label>
+              <select class="form-control" id="user-edit-role">
+                <option value="admin">Tổng phụ trách (Admin - Toàn quyền, phân quyền tài khoản khác)</option>
+                <option value="manager">Phó phụ trách / Trưởng, Phó các ban (Quản lý ban, sự kiện, điểm danh)</option>
+                <option value="student">Thành viên CLB / Sinh viên (Xem đơn, đăng ký tham gia, xem ĐRL)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="user-edit-role-title">Chức danh / Cương vị phụ trách (*):</label>
+              <select class="form-control" id="user-edit-role-title">
+                <option value="Tổng phụ trách (Chủ nhiệm CLB)">Tổng phụ trách (Chủ nhiệm CLB)</option>
+                <option value="Phó phụ trách (Phó Chủ nhiệm CLB)">Phó phụ trách (Phó Chủ nhiệm CLB)</option>
+                <option value="Trưởng ban Hậu cần - Tình nguyện">Trưởng ban Hậu cần - Tình nguyện</option>
+                <option value="Phó ban Hậu cần - Tình nguyện">Phó ban Hậu cần - Tình nguyện</option>
+                <option value="Trưởng ban Truyền thông">Trưởng ban Truyền thông</option>
+                <option value="Phó ban Truyền thông">Phó ban Truyền thông</option>
+                <option value="Trưởng ban Văn nghệ">Trưởng ban Văn nghệ</option>
+                <option value="Phó ban Văn nghệ">Phó ban Văn nghệ</option>
+                <option value="Thành viên CLB / Tình nguyện viên">Thành viên CLB / Tình nguyện viên</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="user-edit-dept">Phạm vi Ban quản lý / trực thuộc (*):</label>
+              <select class="form-control" id="user-edit-dept">
+                <option value="Ban Chủ nhiệm">Ban Chủ nhiệm (Quản lý chung)</option>
+                <option value="Ban Hậu cần - Tình nguyện">Ban Hậu cần - Tình nguyện</option>
+                <option value="Ban Truyền thông">Ban Truyền thông</option>
+                <option value="Ban Văn nghệ">Ban Văn nghệ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="user-edit-major">Chuyên ngành đào tạo (Khoa CNTT) (*):</label>
+              <select class="form-control" id="user-edit-major">
+                <option value="Công nghệ thông tin">Công nghệ thông tin</option>
+                <option value="Trí tuệ nhân tạo và Khoa học dữ liệu">Trí tuệ nhân tạo và Khoa học dữ liệu</option>
+                <option value="Thiết kế game và Multimedia (CLC)">Thiết kế game và Multimedia (CLC)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="user-edit-email">Email (*):</label>
+              <input type="email" class="form-control" id="user-edit-email" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="user-edit-phone">Số điện thoại:</label>
+              <input type="tel" class="form-control" id="user-edit-phone" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="user-edit-password">Mật khẩu (*):</label>
+            <input type="text" class="form-control" id="user-edit-password" placeholder="Nhập mật khẩu mới..." required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Đóng</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-user">Lưu Tài Khoản & Cấp Quyền</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: THÊM / SỬA TIN TỨC HOẠT ĐỘNG (KÈM LINK FB) -->
+  <div class="modal-backdrop" id="modal-news">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-news-title">Đăng Tin Tức Mới</h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="form-news">
+        <input type="hidden" id="news-edit-id" value="" />
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="news-title-input">Tiêu đề bài viết (*):</label>
+            <input type="text" class="form-control" id="news-title-input" placeholder="Ví dụ: Rực lửa đêm hội Chào Tân Sinh Viên K27..." required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="news-category-input">Chuyên mục (*):</label>
+              <select class="form-control" id="news-category-input">
+                <option value="Tin tức Hoạt động">Tin tức Hoạt động</option>
+                <option value="Sự kiện & Văn nghệ">Sự kiện & Văn nghệ</option>
+                <option value="Hiến máu & Thiện nguyện">Hiến máu & Thiện nguyện</option>
+                <option value="Tình nguyện Mùa Hè">Tình nguyện Mùa Hè</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="news-author-input">Đơn vị / Tác giả đăng bài:</label>
+              <input type="text" class="form-control" id="news-author-input" value="Ban Truyền thông CLB" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="news-fb-link-input">Link bài viết Fanpage Facebook (*):</label>
+            <input type="url" class="form-control" id="news-fb-link-input" placeholder="https://www.facebook.com/dhhp.fit.volunteer/posts/..." required />
+            <small style="color:var(--text-muted); font-size:0.75rem;">Dán link bài viết chính thức trên Facebook để sinh viên bấm vào xem ngay.</small>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="news-image-input">Ảnh bìa bài viết (URL hoặc images/...):</label>
+            <input type="text" class="form-control" id="news-image-input" placeholder="https://... hoặc images/tin-tuc.jpg (để trống sẽ dùng biểu tượng chuẩn)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="news-summary-input">Tóm tắt ngắn (Hiển thị ngoài danh sách) (*):</label>
+            <textarea class="form-control" id="news-summary-input" rows="2" placeholder="Tóm tắt ngắn gọn nội dung nổi bật của bài viết..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="news-content-input">Nội dung chi tiết:</label>
+            <textarea class="form-control" id="news-content-input" rows="4" placeholder="Nội dung phóng sự, thông điệp hoạt động..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu & Xuất Bản Tin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 11: THAY ĐỔI HÌNH ẢNH (HỖ TRỢ TẢI FILE TỪ MÁY & ĐƯỜNG DẪN ẢNH) -->
+  <div class="modal-backdrop" id="modal-change-photo">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="change-photo-modal-title">Cập Nhật Hình Ảnh</h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="photo-preview-box" style="text-align:center; margin-bottom:1rem; background:#f8fafc; border-radius:var(--radius-md); padding:1rem; border:1px dashed #cbd5e1;">
+          <img id="change-photo-preview-img" src="" alt="Xem trước ảnh" style="max-width:100%; max-height:220px; object-fit:contain; border-radius:var(--radius-sm);" />
+        </div>
+
+        <!-- TÍNH NĂNG 1: TẢI FILE ẢNH TRỰC TIẾP TỪ THIẾT BỊ -->
+        <div class="form-group" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:var(--radius-md); padding:0.85rem;">
+          <label class="form-label" for="change-photo-file-input" style="color:#166534; font-weight:700;">
+            Chọn tệp ảnh tải lên từ máy tính / điện thoại:
+          </label>
+          <input type="file" class="form-control" id="change-photo-file-input" accept="image/*" onchange="window.handlePhotoFileUpload(event)" style="background:white;" />
+          <small style="color:#15803d; font-size:0.75rem; margin-top:4px; display:block;">
+            Hỗ trợ JPG, PNG, WEBP, GIF. Ảnh được mã hóa an toàn và hiển thị ngay lập tức.
+          </small>
+        </div>
+
+        <!-- TÍNH NĂNG 2: NHẬP URL HOẶC ĐƯỜNG DẪN ẢNH NỘI BỘ -->
+        <div class="form-group" style="margin-top:1rem;">
+          <label class="form-label" for="change-photo-url-input">Hoặc nhập đường dẫn ảnh (URL / images/...):</label>
+          <input type="text" class="form-control" id="change-photo-url-input" placeholder="https://... hoặc images/ten-anh.jpg" oninput="window.updatePhotoPreview(this.value)" />
+        </div>
+
+        <div style="margin-top:0.75rem; display:flex; justify-content:space-between; align-items:center;">
+          <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.clearCustomPhoto()">
+            Xóa ảnh & dùng biểu tượng chuẩn
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Hủy</button>
+        <button type="button" class="btn btn-primary" onclick="window.saveChangedPhoto()">Lưu Hình Ảnh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN THAO TÁC / XÓA DỮ LIỆU (HOẠT ĐỘNG 100% TRÊN MỌI MÀN HÌNH PREVIEW & IFRAME) -->
+  <div class="modal-backdrop" id="modal-confirm-action">
+    <div class="modal-dialog" style="max-width: 460px;">
+      <div class="modal-header" style="background:#fef2f2; border-bottom:1px solid #fecaca;">
+        <h3 class="modal-title" id="confirm-dialog-title" style="color:#b91c1c; display:flex; align-items:center; gap:0.5rem; font-size:1.15rem;">
+          Xác nhận thao tác
+        </h3>
+        <button class="modal-close" data-modal-close>&times;</button>
+      </div>
+      <div class="modal-body" style="padding:1.25rem;">
+        <p id="confirm-dialog-message" style="font-size:0.95rem; color:var(--text-main); font-weight:600; margin-bottom:0.5rem; line-height:1.5;">
+          Bạn có chắc chắn muốn thực hiện thao tác này?
+        </p>
+        <div id="confirm-dialog-detail" style="font-size:0.85rem; color:var(--text-muted); background:var(--gray-50); padding:0.75rem; border-radius:var(--radius-sm); border:1px solid var(--border-color); line-height:1.4;">
+          Thao tác xóa sẽ loại bỏ dữ liệu khỏi hệ thống và lưu trữ cục bộ.
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:0.5rem; background:var(--bg-main);">
+        <button type="button" class="btn btn-secondary" data-modal-close id="confirm-dialog-btn-cancel">Hủy bỏ</button>
+        <button type="button" class="btn btn-danger" id="confirm-dialog-btn-confirm">
+          Xác Nhận Xóa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTAINER THÔNG BÁO TOAST -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- JS CHÍNH CỦA ỨNG DỤNG -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

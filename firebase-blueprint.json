@@ -1,0 +1,396 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted administrator privilege registry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "grantedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "grantedByUid", "createdAt"]
+    },
+    "ManagerRole": {
+      "title": "ManagerRole",
+      "description": "Trusted department manager privilege registry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "grantedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "department", "grantedByUid", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII club account profile and role metadata for HPUNI IT Volunteer Club.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "roleTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "manager", "student"] },
+        "department": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentId": { "type": "string", "maxLength": 40 },
+        "faculty": { "type": "string", "maxLength": 120 },
+        "major": { "type": "string", "maxLength": 120 },
+        "classGroup": { "type": "string", "maxLength": 80 },
+        "avatar": { "type": "string", "maxLength": 500000 },
+        "trainingPoints": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "username", "name", "roleTitle", "role", "department", "studentId", "faculty", "major", "classGroup", "trainingPoints", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly isolated PII (email and phone) for a club account.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "email", "phone", "updatedAt"]
+    },
+    "Club": {
+      "title": "Club",
+      "description": "Club department / specialized division in HPUNI Faculty of IT Volunteer Club.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "shortName": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 150 },
+        "color": { "type": "string", "maxLength": 30 },
+        "bgLight": { "type": "string", "maxLength": 30 },
+        "icon": { "type": "string", "maxLength": 20 },
+        "coverImage": { "type": "string", "maxLength": 500000 },
+        "avatar": { "type": "string", "maxLength": 500000 },
+        "leader": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "leaderAvatar": { "type": "string", "maxLength": 500000 },
+        "leaderRole": { "type": "string", "maxLength": 120 },
+        "leaderHotline": { "type": "string", "maxLength": 30 },
+        "leaderZalo": { "type": "string", "maxLength": 300 },
+        "leaderFacebook": { "type": "string", "maxLength": 300 },
+        "deputyLeader": { "type": "string", "maxLength": 120 },
+        "deputyRole": { "type": "string", "maxLength": 120 },
+        "deputyHotline": { "type": "string", "maxLength": 30 },
+        "deputyZalo": { "type": "string", "maxLength": 300 },
+        "deputyFacebook": { "type": "string", "maxLength": 300 },
+        "slogan": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "memberCount": { "type": "number" },
+        "tasks": { "type": "array", "description": "Bounded list of up to 20 department tasks." },
+        "isPublic": { "type": "boolean" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "leader", "slogan", "description", "memberCount", "tasks", "isPublic", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "MemberPublic": {
+      "title": "MemberPublic",
+      "description": "Club volunteer directory record without private phone/email PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "faculty": { "type": "string", "maxLength": 120 },
+        "major": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "classGroup": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 120 },
+        "avatar": { "type": "string", "maxLength": 500000 },
+        "campaignsCount": { "type": "number" },
+        "trainingPoints": { "type": "number" },
+        "joinDate": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["active", "inactive", "alumnus"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "studentId", "faculty", "major", "classGroup", "department", "role", "campaignsCount", "trainingPoints", "joinDate", "status", "isPublic", "createdAt", "updatedAt"]
+    },
+    "MemberPrivateContact": {
+      "title": "MemberPrivateContact",
+      "description": "Isolated PII contact details (phone and email) for a club volunteer.",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberId", "ownerUid", "phone", "email", "updatedAt"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Volunteer campaign / activity with +2 DRL reward.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "startDate": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "endDate": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "targetVolunteers": { "type": "number" },
+        "registeredCount": { "type": "number" },
+        "trainingPointsReward": { "type": "number" },
+        "leader": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "leaderHotline": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["recruiting", "ongoing", "completed"] },
+        "image": { "type": "string", "maxLength": 500000 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "isPublic": { "type": "boolean" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "startDate", "endDate", "location", "targetVolunteers", "registeredCount", "trainingPointsReward", "leader", "status", "description", "isPublic", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "CampaignParticipant": {
+      "title": "CampaignParticipant",
+      "description": "Participant registration and attendance record inside a campaign subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "campaignId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "classGroup": { "type": "string", "maxLength": 80 },
+        "department": { "type": "string", "maxLength": 120 },
+        "assignedTask": { "type": "string", "maxLength": 250 },
+        "attendanceStatus": { "type": "string", "enum": ["registered", "present", "late", "excused", "absent"] },
+        "checkinTime": { "type": "string", "maxLength": 60 },
+        "pointsAwarded": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 500 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "campaignId", "ownerUid", "name", "studentId", "classGroup", "department", "assignedTask", "attendanceStatus", "pointsAwarded", "isPublic", "createdAt", "updatedAt"]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Club news article with Facebook link.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "content": { "type": "string", "maxLength": 5000 },
+        "image": { "type": "string", "maxLength": 500000 },
+        "date": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "facebookUrl": { "type": "string", "maxLength": 500 },
+        "views": { "type": "number" },
+        "pinned": { "type": "boolean" },
+        "isPublic": { "type": "boolean" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "summary", "content", "date", "author", "category", "facebookUrl", "views", "pinned", "isPublic", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "OfficialContact": {
+      "title": "OfficialContact",
+      "description": "Official institutional leadership contact card for the club directory.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "major": { "type": "string", "maxLength": 120 },
+        "hotline": { "type": "string", "maxLength": 30 },
+        "officeEmail": { "type": "string", "maxLength": 200 },
+        "zaloUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "scope": { "type": "string", "maxLength": 400 },
+        "office": { "type": "string", "maxLength": 250 },
+        "isPublic": { "type": "boolean" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "role", "department", "hotline", "officeEmail", "zaloUrl", "facebookUrl", "scope", "office", "isPublic", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "RecruitmentApplication": {
+      "title": "RecruitmentApplication",
+      "description": "Student club recruitment application (non-PII core fields).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reviewerUids": { "type": "array", "description": "Bounded list of up to 20 reviewer UIDs." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "faculty": { "type": "string", "maxLength": 120 },
+        "major": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "classGroup": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "desiredDepartment": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "skills": { "type": "string", "maxLength": 1000 },
+        "experience": { "type": "string", "maxLength": 1000 },
+        "reason": { "type": "string", "maxLength": 1500 },
+        "applyDate": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["pending", "interview", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "reviewerUids", "name", "studentId", "faculty", "major", "classGroup", "desiredDepartment", "skills", "experience", "reason", "applyDate", "status", "createdAt", "updatedAt"]
+    },
+    "ApplicationPrivateContact": {
+      "title": "ApplicationPrivateContact",
+      "description": "Isolated PII contact details for a recruitment application.",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationId", "ownerUid", "phone", "email", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System notification or quick contact message.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "type": { "type": "string", "enum": ["system", "event", "contact", "application", "points", "info"] },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "isBroadcast": { "type": "boolean" },
+        "read": { "type": "boolean" },
+        "dateLabel": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "message", "type", "senderName", "senderUid", "recipientUid", "isBroadcast", "read", "dateLabel", "createdAt", "updatedAt"]
+    },
+    "AppSetting": {
+      "title": "AppSetting",
+      "description": "Global club configuration such as certificate template settings.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "enabled": { "type": "boolean" },
+        "frameImage": { "type": "string", "maxLength": 500000 },
+        "nameTop": { "type": "number" },
+        "nameFontSize": { "type": "number" },
+        "nameColor": { "type": "string", "maxLength": 30 },
+        "nameFontFamily": { "type": "string", "maxLength": 120 },
+        "nameFontWeight": { "type": "string", "maxLength": 20 },
+        "nameTransform": { "type": "string", "maxLength": 20 },
+        "nameLetterSpacing": { "type": "number" },
+        "showStudentIdClass": { "type": "boolean" },
+        "metaTop": { "type": "number" },
+        "metaFontSize": { "type": "number" },
+        "metaColor": { "type": "string", "maxLength": 30 },
+        "showAchievement": { "type": "boolean" },
+        "achievementTop": { "type": "number" },
+        "achievementFontSize": { "type": "number" },
+        "achievementColor": { "type": "string", "maxLength": 30 },
+        "achievementText": { "type": "string", "maxLength": 500 },
+        "showDate": { "type": "boolean" },
+        "dateTop": { "type": "number" },
+        "dateRight": { "type": "number" },
+        "dateFontSize": { "type": "number" },
+        "dateColor": { "type": "string", "maxLength": 30 },
+        "showSignatureAndStamp": { "type": "boolean" },
+        "sigTop": { "type": "number" },
+        "showQrCode": { "type": "boolean" },
+        "qrTop": { "type": "number" },
+        "qrLeft": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "enabled", "isPublic", "updatedByUid", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted admin role registry managed exclusively by the bootstrapped administrator."
+    },
+    "/managers/{uid}": {
+      "schema": { "$ref": "#/entities/ManagerRole" },
+      "description": "Trusted department manager role registry managed by administrators."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Club user accounts and role assignments (non-PII core data)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated user PII (email, phone) accessible only to the account owner or admins."
+    },
+    "/clubs/{clubId}": {
+      "schema": { "$ref": "#/entities/Club" },
+      "description": "Club departments and leadership structures."
+    },
+    "/members/{memberId}": {
+      "schema": { "$ref": "#/entities/MemberPublic" },
+      "description": "Volunteer member directory without private phone/email PII."
+    },
+    "/members/{memberId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/MemberPrivateContact" },
+      "description": "Isolated volunteer PII (phone, email) accessible only to owner or managers/admins."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Volunteer campaigns and events (+2 DRL reward)."
+    },
+    "/campaigns/{campaignId}/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/CampaignParticipant" },
+      "description": "Subcollection of participant registrations and attendance records governed by the parent campaign."
+    },
+    "/news/{newsId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "Club news articles and Facebook links."
+    },
+    "/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/OfficialContact" },
+      "description": "Official institutional leadership contact cards."
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/RecruitmentApplication" },
+      "description": "Student club recruitment applications."
+    },
+    "/applications/{applicationId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/ApplicationPrivateContact" },
+      "description": "Isolated applicant PII (phone, email) accessible only to applicant or managers/admins."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Broadcast notifications and quick contact messages."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSetting" },
+      "description": "Club settings such as custom certificate frame configuration."
+    }
+  }
+}
